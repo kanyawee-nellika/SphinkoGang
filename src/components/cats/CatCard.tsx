@@ -1,11 +1,13 @@
+import type { LatestWeight } from "@/database/weightQueries";
 import { StyleSheet, Text, View } from "react-native";
 
 type CatCardProps = {
   name: string;
   isRenal?: boolean;
+  weight?: LatestWeight;
 };
 
-export default function CatCard({ name, isRenal = false }: CatCardProps) {
+export default function CatCard({ name, isRenal = false, weight }: CatCardProps) {
   return (
     <View style={styles.catCard}>
       <Text style={styles.catEmoji}>🐱</Text>
@@ -18,7 +20,19 @@ export default function CatCard({ name, isRenal = false }: CatCardProps) {
         </View>
       )}
 
-      <Text style={styles.catWeight}>น้ำหนัก: ยังไม่มีข้อมูล</Text>
+      <Text style={styles.catWeight}>น้ำหนัก: {weight ? (
+        <>
+          <Text style={{ fontSize: 14, fontWeight: "700", color: "#80513D" }}>{weight.weight_kg} kg</Text>
+          {weight.diff !== null && weight.diff !== 0 && (
+            <Text style={{ fontSize: 12, fontWeight: "600", color: weight.diff > 0 ? "#3B9B5A" : "#D04444" }}>
+              {weight.diff > 0 ? "+" : ""}
+              {weight.diff} kg
+            </Text>
+          )}
+        </>
+      ) : (
+        <Text style={{ fontSize: 12, color: "#A58B7C" }}>ยังไม่มีน้ำหนัก</Text>
+      )}</Text>
     </View>
   );
 }

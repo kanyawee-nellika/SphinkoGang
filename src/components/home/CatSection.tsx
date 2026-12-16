@@ -1,6 +1,6 @@
-import { StyleSheet, Text, View } from "react-native";
-
 import CatCard from "@/components/cats/CatCard";
+import type { LatestWeight } from "@/database/weightQueries";
+import { StyleSheet, Text, View } from "react-native";
 
 type Cat = {
   id: string;
@@ -10,29 +10,17 @@ type Cat = {
 
 type CatSectionProps = {
   cats: Cat[];
+  weights: Record<string, LatestWeight>;
 };
 
-export default function CatSection({ cats }: CatSectionProps) {
-  const renalCats = cats.filter((cat) => cat.care_type === "RENAL");
-
-  const normalCats = cats.filter((cat) => cat.care_type === "NORMAL");
-
+export default function CatSection({ cats, weights }: CatSectionProps) {
   return (
     <View>
       <Text style={styles.sectionTitle}>สมาชิกในบ้าน</Text>
-
-      <Text style={styles.groupTitle}>กลุ่มดูแลพิเศษ</Text>
-
-      {renalCats.map((cat) => (
-        <CatCard key={cat.id} name={cat.name} isRenal />
-      ))}
-
-      <Text style={styles.groupTitle}>สมาชิกอีก 5 ตัว</Text>
-
       <View style={styles.catGrid}>
-        {normalCats.map((cat) => (
+        {cats.map((cat) => (
           <View key={cat.id} style={styles.gridItem}>
-            <CatCard name={cat.name} />
+            <CatCard name={cat.name} weight={weights[cat.id]} />
           </View>
         ))}
       </View>

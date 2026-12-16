@@ -64,3 +64,41 @@ export async function deleteWeight(id: string) {
 
   if (error) throw error;
 }
+
+export type LatestWeight = {
+  weight_kg: number;
+  weigh_date: string;
+  diff: number | null; // change from the previous weigh-in
+};
+
+export async function getLatestWeights(): Promise<Record<string, LatestWeight>> {
+  const { data, error } = await supabase
+    .from("weight_logs")
+    .select("cat_id, weigh_date, weight_kg, created_at")
+    .order("weigh_date", { ascending: false })
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  const result: Record<string, LatestWeight> = {};
+  const seen: Record<string, number> = {};
+
+  for (const log of data) {
+    seen[log.cat_id] = (seen[log.cat_id] ?? 0) + 1;
+
+    if (seen[log.cat_id] === 1) {
+      // newest entry for this cat
+      result[log.cat_id] = {
+        weight_kg: Number(log.weight_kg),
+        weigh_date: log.weigh_date,
+        diff: null,
+      };
+    } else if (seen[log.cat_id] === 2) {
+      // second newest = previous weigh-in
+      const latest = result[log.cat_id];
+      latest.diff = Number((latest.weight_kg - Number(log.weight_kg)).toFixed(2));
+    }
+  }
+
+  return result;
+}
