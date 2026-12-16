@@ -33,6 +33,9 @@ export default function AppTabs() {
       <TabList style={{ display: "none" }}>
         <TabTrigger name="weight" href="/weight" />
       </TabList>
+      <TabList style={{ display: "none" }}>
+        <TabTrigger name="wet-food-shopping" href="/wetFoodShopping" />
+      </TabList>
     </Tabs>
   );
 }

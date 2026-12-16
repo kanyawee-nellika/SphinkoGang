@@ -45,7 +45,7 @@ export function useDailyFeeding(date: string) {
   const saveActual = async (dailyFeedingItemId: string, actualQuantity: number | null) => {
     await saveActualQuantity(dailyFeedingItemId, actualQuantity);
 
-    await loadRecords();
+    setRecords((previous) => previous.map((record) => (record.daily_feeding_item_id === dailyFeedingItemId ? { ...record, actual_quantity: actualQuantity } : record)));
   };
 
   const getProgress = (meal: FeedingMeal): FeedingProgress => {

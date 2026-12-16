@@ -4,7 +4,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import DailyFeedingCard from "@/components/feeding/DailyFeedingCard";
 import CatSection from "@/components/home/CatSection";
 import FeatureMenu from "@/components/home/FeatureMenu";
-import FeedingSummary from "@/components/home/FeedingSummary";
 import { useHomeData } from "@/hooks/useHomeData";
 
 export default function HomeScreen() {
@@ -17,7 +16,6 @@ export default function HomeScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         <FeatureMenu />
         <CatSection cats={cats} weights={weights} />
-        <FeedingSummary morningCompleted={feedingProgress.morningCompleted} eveningCompleted={feedingProgress.eveningCompleted} />
         <DailyFeedingCard plan={feedingPlan} error={feedingError} />
       </ScrollView>
     </SafeAreaView>

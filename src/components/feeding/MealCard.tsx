@@ -13,16 +13,16 @@ type Props = {
   savingItems: Record<string, boolean>;
   onChange: (itemId: string, value: string) => void;
   onAdd: (itemId: string, amount: number) => Promise<boolean>;
-  isExpanded?: boolean;
-  onToggle?: () => void;
+  isExpanded: boolean;
+  onToggle: () => void;
 };
 
 export default function MealCard({ title, records, progress, inputs, savingItems, onChange, onAdd, isExpanded, onToggle }: Props) {
   return (
     <View style={styles.card}>
-      <Pressable onPress={onToggle} disabled={!onToggle}>
+      <Pressable onPress={onToggle}>
         <Text style={styles.mealTitle}>
-          {title} {onToggle ? (isExpanded ? "▲" : "▼") : ""}
+          {title} {isExpanded ? "▲" : "▼"}
         </Text>
       </Pressable>
 

@@ -16,29 +16,44 @@ const MEALS = [
   { key: "EVENING", title: "🌙 Evening" },
 ] as const;
 
+type MealKey = (typeof MEALS)[number]["key"];
+
+const getActiveMeal = (): MealKey => {
+  const hour = new Date().getHours();
+
+  return hour >= 16 || hour < 4 ? "EVENING" : "MORNING";
+};
+
 export default function FeedingScreen() {
   const [selectedDate] = useState(new Date());
   const [plan, setPlan] = useState<DailyFeedingPlan | null>(null);
   const [planError, setPlanError] = useState<string | null>(null);
 
+  const [expandedMeals, setExpandedMeals] = useState<Record<MealKey, boolean>>({
+    MORNING: getActiveMeal() === "MORNING",
+    EVENING: getActiveMeal() === "EVENING",
+  });
+
   const date = formatDate(selectedDate);
 
   const { records, loading, saveActual, getProgress } = useDailyFeeding(date);
+
   const { inputs, savingItems, changeInput, addAmount } = useActualInputs({
     records,
     saveActual,
     onError: setPlanError,
   });
 
-  const [isMorningExpanded, setIsMorningExpanded] = useState(new Date().getHours() < 16);
-
   // Check time every minute
   useEffect(() => {
-    const updateMorningState = () => {
-      setIsMorningExpanded(new Date().getHours() < 16);
-    };
+    const interval = setInterval(() => {
+      const activeMeal = getActiveMeal();
 
-    const interval = setInterval(updateMorningState, 60 * 1000);
+      setExpandedMeals({
+        MORNING: activeMeal === "MORNING",
+        EVENING: activeMeal === "EVENING",
+      });
+    }, 60 * 1000);
 
     return () => clearInterval(interval);
   }, []);
@@ -70,6 +85,7 @@ export default function FeedingScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Daily Feeding 🐾</Text>
         <Text style={styles.date}>{date}</Text>
+
         {planError && <Text style={styles.error}>{planError}</Text>}
 
         {loading || !plan ? (
@@ -88,8 +104,13 @@ export default function FeedingScreen() {
                 savingItems={savingItems}
                 onChange={changeInput}
                 onAdd={addAmount}
-                isExpanded={meal.key === "MORNING" ? isMorningExpanded : true}
-                onToggle={meal.key === "MORNING" ? () => setIsMorningExpanded((prev) => !prev) : undefined}
+                isExpanded={expandedMeals[meal.key]}
+                onToggle={() =>
+                  setExpandedMeals((prev) => ({
+                    ...prev,
+                    [meal.key]: !prev[meal.key],
+                  }))
+                }
               />
             ))}
           </>

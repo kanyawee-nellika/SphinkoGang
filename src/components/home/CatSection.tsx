@@ -16,7 +16,7 @@ type CatSectionProps = {
 export default function CatSection({ cats, weights }: CatSectionProps) {
   return (
     <View>
-      <Text style={styles.sectionTitle}>สมาชิกในบ้าน</Text>
+      <Text style={styles.sectionTitle}>สมาชิกแก๊งสฟิงโก้</Text>
       <View style={styles.catGrid}>
         {cats.map((cat) => (
           <View key={cat.id} style={styles.gridItem}>

@@ -12,8 +12,6 @@ export function getFeedingDayInfo(selectedDate: Date | string, planStartDate: st
   // Convert selectedDate to Date
   let date: Date;
 
-  console.log("DEBUG feedingPlan call:", selectedDate, selectedDate instanceof Date, selectedDate?.constructor?.name);
-
   if (selectedDate instanceof Date) {
     date = selectedDate;
   } else if (typeof selectedDate === "string") {
