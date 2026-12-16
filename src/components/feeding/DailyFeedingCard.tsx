@@ -44,7 +44,7 @@ export default function DailyFeedingCard({ plan, error }: DailyFeedingCardProps)
 
             {plan.wetFoods.map((food, index) => (
               <Text key={index} style={styles.feedingText}>
-                • {food.food_name}: {food.quantity} {food.unit}
+                • {food.brand} {food.food_name}: {food.quantity} {food.unit}
               </Text>
             ))}
           </>

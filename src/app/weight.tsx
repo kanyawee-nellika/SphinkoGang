@@ -13,8 +13,8 @@ function diffText(diff: number | null) {
 }
 
 function diffColor(diff: number | null) {
-    if (diff === null || diff === 0) return "#A58B7C";
-    return diff > 0 ? "#E08A2E" : "#3B9B5A";
+  if (diff === null || diff === 0) return "#A58B7C"; // no change / first entry
+  return diff > 0 ? "#3B9B5A" : "#D04444"; // gained = green, lost = red
 }
 
 function isValidDate(value: string) {
@@ -154,7 +154,7 @@ export default function WeightScreen() {
                                 cat.logs.map((log) => (
                                     <View key={log.id} style={styles.logRow}>
                                         <Text style={styles.logDate}>{log.weigh_date}</Text>
-                                        <Text style={styles.logWeight}>{log.weight_kg} kg</Text>
+                                        <Text style={[styles.logWeight, { color: diffColor(log.diff) }]}>{log.weight_kg} kg</Text>
                                         <Text style={[styles.logDiff, { color: diffColor(log.diff) }]}>{diffText(log.diff)}</Text>
                                         <Pressable onPress={() => handleDelete(log.id)} hitSlop={8}>
                                             <Text style={styles.deleteText}>Delete</Text>
@@ -166,7 +166,7 @@ export default function WeightScreen() {
                     ))
                 )}
 
-                <Text style={styles.empty}>Change = compared with the previous weigh-in. 🟠 gained, 🟢 lost.</Text>
+<Text style={styles.empty}>Change = compared with the previous weigh-in. 🟢 gained, 🔴 lost.</Text>
             </ScrollView>
         </SafeAreaView>
     );

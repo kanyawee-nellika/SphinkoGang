@@ -8,8 +8,6 @@ import { useActualInputs } from "@/hooks/useActualInputs";
 import { useDailyFeeding } from "@/hooks/useDailyFeeding";
 import { styles } from "@/styles/feedingScreen.styles";
 import { formatDate } from "@/utils/date";
-import { router } from "expo-router";
-import { Pressable } from "react-native";
 
 type DailyFeedingPlan = Awaited<ReturnType<typeof getDailyFeedingPlan>>;
 
@@ -59,12 +57,6 @@ export default function FeedingScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Daily Feeding 🐾</Text>
         <Text style={styles.date}>{date}</Text>
-        <Pressable style={styles.historyButton} onPress={() => router.push("/history")}>
-          <Text style={styles.historyButtonText}>📊 View Feeding History</Text>
-        </Pressable>
-        <Pressable style={styles.historyButton} onPress={() => router.push("/events")}>
-          <Text style={styles.historyButtonText}>📝 Log an Event</Text>
-        </Pressable>
         {planError && <Text style={styles.error}>{planError}</Text>}
 
         {loading || !plan ? (

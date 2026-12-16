@@ -2,11 +2,8 @@ import { ScrollView, StatusBar } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import DailyFeedingCard from "@/components/feeding/DailyFeedingCard";
-import CatSection from "@/components/home/CatSection";
 import FeatureMenu from "@/components/home/FeatureMenu";
 import FeedingSummary from "@/components/home/FeedingSummary";
-import HomeHeader from "@/components/home/HomeHeader";
-import WelcomeCard from "@/components/home/WelcomeCard";
 import { useHomeData } from "@/hooks/useHomeData";
 
 export default function HomeScreen() {
@@ -17,11 +14,8 @@ export default function HomeScreen() {
       <StatusBar barStyle="dark-content" />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
-        <HomeHeader />
-        <WelcomeCard />
-        <CatSection cats={cats} />
-        <FeedingSummary morningCompleted={feedingProgress.morningCompleted} eveningCompleted={feedingProgress.eveningCompleted} />
         <FeatureMenu />
+        <FeedingSummary morningCompleted={feedingProgress.morningCompleted} eveningCompleted={feedingProgress.eveningCompleted} />
         <DailyFeedingCard plan={feedingPlan} error={feedingError} />
       </ScrollView>
     </SafeAreaView>
