@@ -13,7 +13,7 @@ type DailyFeedingPlan = Awaited<ReturnType<typeof getDailyFeedingPlan>>;
 
 const MEALS = [
   { key: "MORNING", title: "🌅 Morning" },
-  { key: "EVENING", title: "🌙 Dinner" },
+  { key: "EVENING", title: "🌙 Evening" },
 ] as const;
 
 export default function FeedingScreen() {
@@ -29,6 +29,19 @@ export default function FeedingScreen() {
     saveActual,
     onError: setPlanError,
   });
+
+  const [isMorningExpanded, setIsMorningExpanded] = useState(new Date().getHours() < 16);
+
+  // Check time every minute
+  useEffect(() => {
+    const updateMorningState = () => {
+      setIsMorningExpanded(new Date().getHours() < 16);
+    };
+
+    const interval = setInterval(updateMorningState, 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   // Load feeding plan
   useEffect(() => {
@@ -75,6 +88,8 @@ export default function FeedingScreen() {
                 savingItems={savingItems}
                 onChange={changeInput}
                 onAdd={addAmount}
+                isExpanded={meal.key === "MORNING" ? isMorningExpanded : true}
+                onToggle={meal.key === "MORNING" ? () => setIsMorningExpanded((prev) => !prev) : undefined}
               />
             ))}
           </>

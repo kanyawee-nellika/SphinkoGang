@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import type { DailyFeedingRecord } from "@/database/dailyFeedingQueries";
 import { styles } from "@/styles/feedingScreen.styles";
@@ -13,31 +13,41 @@ type Props = {
   savingItems: Record<string, boolean>;
   onChange: (itemId: string, value: string) => void;
   onAdd: (itemId: string, amount: number) => Promise<boolean>;
+  isExpanded?: boolean;
+  onToggle?: () => void;
 };
 
-export default function MealCard({ title, records, progress, inputs, savingItems, onChange, onAdd }: Props) {
+export default function MealCard({ title, records, progress, inputs, savingItems, onChange, onAdd, isExpanded, onToggle }: Props) {
   return (
     <View style={styles.card}>
-      <Text style={styles.mealTitle}>{title}</Text>
+      <Pressable onPress={onToggle} disabled={!onToggle}>
+        <Text style={styles.mealTitle}>
+          {title} {onToggle ? (isExpanded ? "▲" : "▼") : ""}
+        </Text>
+      </Pressable>
 
-      <Text style={styles.progress}>
-        {progress.completed} / {progress.total} cats recorded
-      </Text>
+      {isExpanded && (
+        <>
+          <Text style={styles.progress}>
+            {progress.completed} / {progress.total} cats recorded
+          </Text>
 
-      {records.map((record) => {
-        const itemId = record.daily_feeding_item_id;
+          {records.map((record) => {
+            const itemId = record.daily_feeding_item_id;
 
-        return (
-          <FeedingRecordRow
-            key={itemId}
-            record={record}
-            inputValue={inputs[itemId] ?? ""}
-            saving={savingItems[itemId] ?? false}
-            onChange={(value) => onChange(itemId, value)}
-            onAdd={(amount) => onAdd(itemId, amount)}
-          />
-        );
-      })}
+            return (
+              <FeedingRecordRow
+                key={itemId}
+                record={record}
+                inputValue={inputs[itemId] ?? ""}
+                saving={savingItems[itemId] ?? false}
+                onChange={(value) => onChange(itemId, value)}
+                onAdd={(amount) => onAdd(itemId, amount)}
+              />
+            );
+          })}
+        </>
+      )}
     </View>
   );
 }

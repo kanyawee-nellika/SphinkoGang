@@ -19,11 +19,7 @@ const round = (value: number) => Number(value.toFixed(2));
 export async function getCatsWeights(limit = 10): Promise<CatWeights[]> {
   const [catsResult, logsResult] = await Promise.all([
     supabase.from("cats").select("id, name").order("name"),
-    supabase
-      .from("weight_logs")
-      .select("id, cat_id, weigh_date, weight_kg, created_at")
-      .order("weigh_date", { ascending: false })
-      .order("created_at", { ascending: false }),
+    supabase.from("weight_logs").select("id, cat_id, weigh_date, weight_kg, created_at").order("weigh_date", { ascending: false }).order("created_at", { ascending: false }),
   ]);
 
   if (catsResult.error) throw catsResult.error;
@@ -72,11 +68,7 @@ export type LatestWeight = {
 };
 
 export async function getLatestWeights(): Promise<Record<string, LatestWeight>> {
-  const { data, error } = await supabase
-    .from("weight_logs")
-    .select("cat_id, weigh_date, weight_kg, created_at")
-    .order("weigh_date", { ascending: false })
-    .order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("weight_logs").select("cat_id, weigh_date, weight_kg, created_at").order("weigh_date", { ascending: false }).order("created_at", { ascending: false });
 
   if (error) throw error;
 

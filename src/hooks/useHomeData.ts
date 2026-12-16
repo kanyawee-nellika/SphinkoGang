@@ -37,12 +37,12 @@ export function useHomeData() {
           const now = new Date();
           const today = getTodayDate(now);
 
-const [catResult, planResult, progress, latestWeights] = await Promise.all([
-  supabase.from("cats").select("*").order("id"),
-  getDailyFeedingPlan(now),
-  getFeedingProgress(today),
-  getLatestWeights(),
-]);
+          const [catResult, planResult, progress, latestWeights] = await Promise.all([
+            supabase.from("cats").select("*").order("id"),
+            getDailyFeedingPlan(now),
+            getFeedingProgress(today),
+            getLatestWeights(),
+          ]);
 
           if (catResult.error) {
             throw catResult.error;
@@ -76,5 +76,5 @@ const [catResult, planResult, progress, latestWeights] = await Promise.all([
     feedingError,
     feedingProgress,
     weights,
-  }; 
+  };
 }
