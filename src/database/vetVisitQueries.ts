@@ -1,5 +1,11 @@
 import { supabase } from "@/utils/supabase";
 
+export type VetVisitVaccinationInput = {
+  vaccine_name: string;
+  next_due_date: string | null;
+  note: string;
+};
+
 export type VetVisitCatInput = {
   cat_id: string;
   symptoms: string;
@@ -9,6 +15,7 @@ export type VetVisitCatInput = {
   medication: string;
   cost: number | null;
   note: string;
+  vaccinations: VetVisitVaccinationInput[];
 };
 
 export type AddVetVisitInput = {
@@ -81,6 +88,26 @@ export async function addVetVisit(input: AddVetVisitInput) {
     const { error: catError } = await supabase.from("vet_visit_cats").insert(catRows);
 
     if (catError) throw catError;
+
+    // บันทึกวัคซีนแยกเป็นรายการตามแมวและชนิดวัคซีน
+    const vaccinationRows = input.cats.flatMap((cat) =>
+      (cat.vaccinations ?? [])
+        .filter((vaccination) => vaccination.vaccine_name.trim())
+        .map((vaccination, index) => ({
+          id: `vaccination-${visitId}-${cat.cat_id}-${index}`,
+          vet_visit_id: visitId,
+          cat_id: cat.cat_id,
+          vaccine_name: vaccination.vaccine_name.trim(),
+          next_due_date: vaccination.next_due_date || null,
+          note: vaccination.note.trim() || null,
+        })),
+    );
+
+    if (vaccinationRows.length > 0) {
+      const { error: vaccinationError } = await supabase.from("cat_vaccinations").insert(vaccinationRows);
+
+      if (vaccinationError) throw vaccinationError;
+    }
 
     const eventRows = input.cats.map((cat) => ({
       id: `${visitId}-event-${cat.cat_id}`,
