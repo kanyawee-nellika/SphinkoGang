@@ -26,6 +26,7 @@ export default function AppTabs() {
 
       <NativeTabs.Trigger name="history" hidden />
       <NativeTabs.Trigger name="events" hidden />
+      <NativeTabs.Trigger name="weight" hidden />
     </NativeTabs>
   );
 }

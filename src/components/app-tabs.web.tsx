@@ -30,6 +30,9 @@ export default function AppTabs() {
       <TabList style={{ display: "none" }}>
         <TabTrigger name="events" href="/events" />
       </TabList>
+      <TabList style={{ display: "none" }}>
+        <TabTrigger name="weight" href="/weight" />
+      </TabList>
     </Tabs>
   );
 }
