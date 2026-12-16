@@ -6,6 +6,7 @@ const FEATURES = [
   { emoji: "📝", label: "Events", href: "/events" },
   { emoji: "⚖️", label: "Weight", href: "/weight" },
   { emoji: "🛒", label: "Wet Food Shopping", href: "/wetFoodShopping" },
+  { emoji: "🏥", label: "Vet Visit History", href: "/vetVisits" },
 ] as const;
 
 export default function FeatureMenu() {

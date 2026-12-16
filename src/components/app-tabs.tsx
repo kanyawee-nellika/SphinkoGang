@@ -28,6 +28,7 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="events" hidden />
       <NativeTabs.Trigger name="weight" hidden />
       <NativeTabs.Trigger name="wet-food-shopping" hidden />
+      <NativeTabs.Trigger name="vetVisits" hidden />
     </NativeTabs>
   );
 }
