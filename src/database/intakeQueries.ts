@@ -24,11 +24,7 @@ export async function getIntakeTable(days = 7): Promise<IntakeTable> {
     dates.push(formatDate(d));
   }
 
-  const { data: cats, error: catsError } = await supabase
-    .from("cats")
-    .select("id, name")
-    .eq("care_type", "NORMAL")
-    .order("name");
+  const { data: cats, error: catsError } = await supabase.from("cats").select("id, name").eq("care_type", "NORMAL").order("name");
 
   if (catsError) throw catsError;
 
@@ -38,10 +34,7 @@ export async function getIntakeTable(days = 7): Promise<IntakeTable> {
     cats: Object.fromEntries(cats.map((cat) => [cat.id, { MORNING: null, EVENING: null }])),
   }));
 
-  const { data: sessions, error: sessionsError } = await supabase
-    .from("daily_feedings")
-    .select("id, cat_id, feeding_date, meal")
-    .in("feeding_date", dates);
+  const { data: sessions, error: sessionsError } = await supabase.from("daily_feedings").select("id, cat_id, feeding_date, meal").in("feeding_date", dates);
 
   if (sessionsError) throw sessionsError;
   if (!sessions.length) return { cats, rows };
@@ -49,7 +42,10 @@ export async function getIntakeTable(days = 7): Promise<IntakeTable> {
   const { data: items, error: itemsError } = await supabase
     .from("daily_feeding_items")
     .select("id, daily_feeding_id, planned_quantity")
-    .in("daily_feeding_id", sessions.map((s) => s.id));
+    .in(
+      "daily_feeding_id",
+      sessions.map((s) => s.id),
+    );
 
   if (itemsError) throw itemsError;
   if (!items.length) return { cats, rows };
@@ -57,7 +53,10 @@ export async function getIntakeTable(days = 7): Promise<IntakeTable> {
   const { data: logs, error: logsError } = await supabase
     .from("feeding_logs")
     .select("daily_feeding_item_id, actual_quantity")
-    .in("daily_feeding_item_id", items.map((i) => i.id));
+    .in(
+      "daily_feeding_item_id",
+      items.map((i) => i.id),
+    );
 
   if (logsError) throw logsError;
 

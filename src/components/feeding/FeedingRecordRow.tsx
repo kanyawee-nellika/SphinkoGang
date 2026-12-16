@@ -62,27 +62,13 @@ export default function FeedingRecordRow({ record, inputValue, saving, onChange,
         <View style={styles.amountColumn}>
           <Text style={styles.label}>Actual eaten (g)</Text>
 
-          <TextInput
-            style={styles.input}
-            value={inputValue}
-            onChangeText={onChange}
-            keyboardType="decimal-pad"
-            placeholder="Enter grams"
-            placeholderTextColor="#B9A69B"
-          />
+          <TextInput style={styles.input} value={inputValue} onChangeText={onChange} keyboardType="decimal-pad" placeholder="Enter grams" placeholderTextColor="#B9A69B" />
         </View>
       </View>
 
       {/* Add / subtract */}
       <View style={styles.addRow}>
-        <TextInput
-          style={[styles.input, styles.addInput]}
-          value={addValue}
-          onChangeText={setAddValue}
-          keyboardType="decimal-pad"
-          placeholder="ชั่ง (g)"
-          placeholderTextColor="#B9A69B"
-        />
+        <TextInput style={[styles.input, styles.addInput]} value={addValue} onChangeText={setAddValue} keyboardType="decimal-pad" placeholder="ชั่ง (g)" placeholderTextColor="#B9A69B" />
 
         <Pressable style={[styles.addButton, styles.minusButton]} onPress={() => handleAdd(-1)}>
           <Text style={styles.addButtonText}>−</Text>

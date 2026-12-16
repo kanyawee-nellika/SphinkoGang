@@ -62,6 +62,9 @@ export default function FeedingScreen() {
         <Pressable style={styles.historyButton} onPress={() => router.push("/history")}>
           <Text style={styles.historyButtonText}>📊 View Feeding History</Text>
         </Pressable>
+        <Pressable style={styles.historyButton} onPress={() => router.push("/events")}>
+          <Text style={styles.historyButtonText}>📝 Log an Event</Text>
+        </Pressable>
         {planError && <Text style={styles.error}>{planError}</Text>}
 
         {loading || !plan ? (

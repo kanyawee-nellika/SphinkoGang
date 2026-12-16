@@ -85,7 +85,7 @@ export default function HistoryScreen() {
             ))}
 
             <Text style={styles.note}>ตัวเลขใหญ่ = กินจริง, ตัวเล็ก = Expected (อาหารเม็ด) ย้อนหลัง 7 วัน</Text>
-            <Text style={styles.note}>🔴 น้อยกว่า Expected  🟢 เท่ากัน  🟠 มากกว่า</Text>
+            <Text style={styles.note}>🔴 น้อยกว่า Expected 🟢 เท่ากัน 🟠 มากกว่า</Text>
           </>
         )}
       </ScrollView>
