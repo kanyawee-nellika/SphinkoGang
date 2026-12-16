@@ -12,12 +12,14 @@ export type WetFoodItem = {
   id: string;
   name: string;
   brand: string | null;
+  product_url: string | null;
 };
 
 export type WetFoodPurchaseResult = {
   food_id: string;
   name: string;
   brand: string | null;
+  product_url: string | null;
   required: number;
   stock: number;
   shortage: number;
@@ -59,7 +61,6 @@ export function calculateWetFoodPurchase(params: {
   const endDate = getEndOfNextMonth(startDate);
   const requiredMap: Record<string, number> = {};
 
-  // Initialize every scheduled food, including foods with zero usage.
   foods.forEach((food) => {
     requiredMap[food.id] = 0;
   });
@@ -85,6 +86,7 @@ export function calculateWetFoodPurchase(params: {
       food_id: food.id,
       name: food.name,
       brand: food.brand,
+      product_url: food.product_url ?? null,
       required,
       stock,
       shortage,

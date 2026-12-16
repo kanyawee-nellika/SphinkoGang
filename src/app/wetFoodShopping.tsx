@@ -1,9 +1,20 @@
-import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StatusBar, Text, TextInput, View } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Linking, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import AddShoppingItemForm from "@/components/shopping/AddShoppingItemForm";
+import MonthlyShoppingList from "@/components/shopping/MonthlyShoppingList";
+import ShoppingProgress from "@/components/shopping/ShoppingProgress";
+import WetFoodResultSection from "@/components/shopping/WetFoodResultSection";
+import WetFoodShoppingList from "@/components/shopping/WetFoodShoppingList";
+import WetFoodStockSection from "@/components/shopping/WetFoodStockSection";
+
+import { addShoppingTemplate, getMonthlyShoppingItems, getShoppingPurchaseChecks, updateShoppingItemPurchased, updateShoppingPurchaseCheck, type ShoppingItem } from "@/database/shoppingQueries";
+
 import { getWetFoodShoppingSource } from "@/database/wetFoodShoppingQueries";
+
+import { styles } from "@/styles/wetFoodShoping.styles";
+
 import { calculateWetFoodPurchase, formatLocalDate, type WetFoodItem, type WetFoodSchedule } from "@/utils/wetFoodShopping";
 
 type ShoppingSource = {
@@ -16,13 +27,47 @@ function getToday(): string {
   return formatLocalDate(new Date());
 }
 
+function getCurrentMonth(): string {
+  return `${getToday().slice(0, 7)}-01`;
+}
+
 export default function WetFoodShoppingScreen() {
   const [checkedDate, setCheckedDate] = useState(getToday());
   const [stocks, setStocks] = useState<Record<string, string>>({});
   const [source, setSource] = useState<ShoppingSource | null>(null);
+
+  const [shoppingItems, setShoppingItems] = useState<ShoppingItem[]>([]);
+  const [purchaseChecks, setPurchaseChecks] = useState<Record<string, boolean>>({});
+
   const [loading, setLoading] = useState(true);
+  const [shoppingLoading, setShoppingLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [newName, setNewName] = useState("");
+  const [newQuantity, setNewQuantity] = useState("1");
+  const [newUnit, setNewUnit] = useState("ชิ้น");
+  const [newProductUrl, setNewProductUrl] = useState("");
+
+  const currentMonth = getCurrentMonth();
+
+  // โหลดรายการซื้อประจำและสถานะ Checkbox
+  const loadShoppingItems = useCallback(async () => {
+    try {
+      setShoppingLoading(true);
+
+      const [items, checks] = await Promise.all([getMonthlyShoppingItems(currentMonth), getShoppingPurchaseChecks(currentMonth)]);
+
+      setShoppingItems(items);
+      setPurchaseChecks(checks);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "ไม่สามารถโหลดรายการซื้อได้");
+    } finally {
+      setShoppingLoading(false);
+    }
+  }, [currentMonth]);
+
+  // โหลดข้อมูลอาหารเปียก
   useEffect(() => {
     let mounted = true;
 
@@ -35,6 +80,7 @@ export default function WetFoodShoppingScreen() {
 
         if (mounted) {
           setSource(result);
+
           setStocks(Object.fromEntries(result.foods.map((food) => [food.id, "0"])));
         }
       } catch (err) {
@@ -53,6 +99,12 @@ export default function WetFoodShoppingScreen() {
     };
   }, []);
 
+  // โหลดรายการ Shopping
+  useEffect(() => {
+    loadShoppingItems();
+  }, [loadShoppingItems]);
+
+  // คำนวณจำนวนอาหารเปียกที่ต้องซื้อ
   const results = useMemo(() => {
     if (!source) return [];
 
@@ -65,18 +117,22 @@ export default function WetFoodShoppingScreen() {
     });
   }, [source, checkedDate, stocks]);
 
+  // คำนวณวันสิ้นสุด
   const endDate = useMemo(() => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(checkedDate)) return "";
 
     const [year, month, day] = checkedDate.split("-").map(Number);
     const date = new Date(year, month - 1, day);
 
-    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return "";
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+      return "";
+    }
 
     const end = new Date(year, month + 1, 0);
     return formatLocalDate(end);
   }, [checkedDate]);
 
+  // อัปเดตจำนวนอาหารที่เหลือ
   const updateStock = (foodId: string, value: string) => {
     if (value !== "" && !/^\d*\.?\d*$/.test(value)) return;
 
@@ -86,189 +142,171 @@ export default function WetFoodShoppingScreen() {
     }));
   };
 
+  // เปิดลิงก์สินค้า
+  const openProductLink = async (url: string) => {
+    const trimmedUrl = url.trim();
+
+    if (!/^https?:\/\/\S+$/i.test(trimmedUrl)) {
+      setError("ลิงก์สินค้าไม่ถูกต้อง กรุณาตรวจสอบ URL");
+      return;
+    }
+
+    try {
+      await Linking.openURL(trimmedUrl);
+    } catch {
+      setError("ไม่สามารถเปิดลิงก์สินค้าได้");
+    }
+  };
+
+  // บันทึก Checkbox ของอาหารเปียก
+  const toggleWetFood = async (itemKey: string) => {
+    const previous = purchaseChecks[itemKey] ?? false;
+    const next = !previous;
+
+    setPurchaseChecks((current) => ({
+      ...current,
+      [itemKey]: next,
+    }));
+
+    try {
+      await updateShoppingPurchaseCheck(currentMonth, itemKey, next);
+    } catch (err) {
+      setPurchaseChecks((current) => ({
+        ...current,
+        [itemKey]: previous,
+      }));
+
+      setError(err instanceof Error ? err.message : "บันทึกสถานะไม่สำเร็จ");
+    }
+  };
+
+  // บันทึก Checkbox ของรายการซื้อประจำ
+  const toggleShoppingItem = async (item: ShoppingItem) => {
+    const previous = item.is_purchased;
+    const next = !previous;
+
+    setShoppingItems((current) => current.map((row) => (row.id === item.id ? { ...row, is_purchased: next } : row)));
+
+    try {
+      await updateShoppingItemPurchased(item.id, next);
+    } catch (err) {
+      setShoppingItems((current) => current.map((row) => (row.id === item.id ? { ...row, is_purchased: previous } : row)));
+
+      setError(err instanceof Error ? err.message : "บันทึกสถานะไม่สำเร็จ");
+    }
+  };
+
+  // เพิ่มรายการซื้อประจำ
+  const handleAddItem = async () => {
+    const quantity = Number(newQuantity);
+    const productUrl = newProductUrl.trim();
+
+    if (!newName.trim()) {
+      setError("กรุณากรอกชื่อรายการ");
+      return;
+    }
+
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      setError("กรุณากรอกจำนวนให้ถูกต้อง");
+      return;
+    }
+
+    if (productUrl && !/^https?:\/\/\S+$/i.test(productUrl)) {
+      setError("กรุณากรอก URL ที่ขึ้นต้นด้วย http:// หรือ https://");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError(null);
+
+      await addShoppingTemplate({
+        name: newName.trim(),
+        quantity,
+        unit: newUnit.trim() || "ชิ้น",
+        product_url: productUrl,
+      });
+
+      setNewName("");
+      setNewQuantity("1");
+      setNewUnit("ชิ้น");
+      setNewProductUrl("");
+
+      await loadShoppingItems();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "เพิ่มรายการไม่สำเร็จ");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // รายการอาหารเปียกที่ต้องซื้อ
+  const wetFoodShoppingList = results.filter((item) => item.purchase > 0);
+
+  // จำนวนรายการทั้งหมด
+  const totalItems = wetFoodShoppingList.length + shoppingItems.length;
+
+  // จำนวนรายการที่ซื้อแล้ว
+  const purchasedItems = wetFoodShoppingList.filter((item) => purchaseChecks[`wet-${item.food_id}`]).length + shoppingItems.filter((item) => item.is_purchased).length;
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#FFF9F5" }}>
+    <SafeAreaView style={styles.page}>
       <StatusBar barStyle="dark-content" />
 
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <Text style={{ fontSize: 25, fontWeight: "700", color: "#49352D", marginTop: 20 }}>🛒 คำนวณอาหารเปียกที่ต้องซื้อ</Text>
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Text style={styles.pageTitle}>🛒 Shopping</Text>
 
-        <Text style={{ color: "#927B70", marginTop: 6, marginBottom: 20 }}>กรอกจำนวนอาหารที่เหลือ เพื่อคำนวณยอดซื้อจนถึงสิ้นเดือนถัดไป</Text>
+        <Text style={styles.description}>คำนวณอาหารเปียกและจัดการรายการของที่ต้องซื้อประจำเดือน</Text>
 
-        <View style={cardStyle}>
-          <Text style={labelStyle}>วันที่ตรวจนับสต็อก</Text>
-          <TextInput value={checkedDate} onChangeText={setCheckedDate} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" style={inputStyle} />
-          <Text style={{ color: "#927B70", fontSize: 12, marginTop: 6 }}>วันที่สิ้นสุด: {endDate || "กรุณากรอกวันที่ให้ถูกต้อง"}</Text>
-        </View>
+        {error && (
+          <View style={[styles.card, styles.errorCard]}>
+            <Text style={styles.errorText}>{error}</Text>
 
-        {loading ? (
-          <ActivityIndicator size="large" color="#B77B61" />
-        ) : error ? (
-          <View style={cardStyle}>
-            <Text style={{ color: "#C0392B" }}>{error}</Text>
-            <Pressable onPress={() => router.replace("/wetFoodShopping")} style={buttonStyle}>
-              <Text style={buttonTextStyle}>ลองอีกครั้ง</Text>
+            <Pressable onPress={() => setError(null)}>
+              <Text style={styles.closeText}>ปิด</Text>
             </Pressable>
           </View>
-        ) : !source ? null : (
-          <>
-            <Text style={sectionTitleStyle}>อาหารที่เหลือ</Text>
-
-            {source.foods.map((food) => (
-              <View key={food.id} style={cardStyle}>
-                <View style={{ flex: 1 }}>
-                  <Text style={foodNameStyle}>{food.brand}</Text>
-                  <Text style={labelStyle}>{food.name}</Text>
-                </View>
-
-                <View style={{ width: 100 }}>
-                  <TextInput
-                    value={stocks[food.id] ?? "0"}
-                    onChangeText={(value) => updateStock(food.id, value)}
-                    keyboardType="decimal-pad"
-                    placeholder="0"
-                    style={[inputStyle, { textAlign: "center" }]}
-                  />
-                  <Text style={unitStyle}>ซอง</Text>
-                </View>
-              </View>
-            ))}
-
-            <Text style={sectionTitleStyle}>สรุปจำนวนที่ต้องซื้อ</Text>
-
-            {results.map((item) => (
-              <View
-                key={item.food_id}
-                style={{
-                  backgroundColor: "#FFFFFF",
-                  borderRadius: 18,
-                  padding: 16,
-                  marginBottom: 12,
-                  borderWidth: 1,
-                  borderColor: "#F0E3DC",
-                }}
-              >
-                {/* ชื่ออาหาร */}
-                <Text style={{ fontSize: 17, fontWeight: "700", color: "#49352D" }}>{item.brand}</Text>
-                <Text style={{ fontSize: 14, color: "#927B70", marginTop: 3 }}>{item.name}</Text>
-
-                {/* รายละเอียดจำนวน */}
-                <View style={{ marginTop: 16, gap: 10 }}>
-                  {[
-                    { label: "ต้องใช้", value: item.required },
-                    { label: "มีเหลือ", value: item.stock },
-                    { label: "ขาด", value: item.shortage },
-                  ].map((row) => (
-                    <View
-                      key={row.label}
-                      style={{
-                        flexDirection: "row",
-                        justifyContent: "space-between",
-                      }}
-                    >
-                      <Text style={{ color: "#927B70", fontSize: 14 }}>{row.label}</Text>
-                      <Text style={{ color: "#49352D", fontSize: 14, fontWeight: "600" }}>{row.value} ซอง</Text>
-                    </View>
-                  ))}
-                </View>
-
-                {/* จำนวนที่ต้องซื้อ */}
-                <View
-                  style={{
-                    borderTopWidth: 1,
-                    borderTopColor: "#F0E3DC",
-                    marginTop: 16,
-                    paddingTop: 14,
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                  }}
-                >
-                  <View>
-                    <Text style={{ fontSize: 15, fontWeight: "700", color: "#49352D" }}>ต้องซื้อ</Text>
-                    <Text style={{ fontSize: 12, color: "#927B70", marginTop: 3 }}>{item.purchase} ซอง</Text>
-                  </View>
-
-                  <Text style={{ fontSize: 25, fontWeight: "800", color: "#B36B4D" }}>{item.purchase / 12} โหล</Text>
-                </View>
-              </View>
-            ))}
-
-            <Text style={unitStyle}>* ระบบปัดยอดซื้อขึ้นเป็นจำนวนเต็มของ 12 ซองเสมอ</Text>
-          </>
         )}
+
+        <Text style={styles.sectionTitle}>1. คำนวณอาหารเปียกที่ต้องซื้อ</Text>
+
+        <Text style={styles.description}>กรอกจำนวนอาหารที่เหลือ เพื่อคำนวณยอดซื้อจนถึงสิ้นเดือนถัดไป</Text>
+
+        <WetFoodStockSection loading={loading} foods={source?.foods ?? []} checkedDate={checkedDate} endDate={endDate} stocks={stocks} onDateChange={setCheckedDate} onUpdateStock={updateStock} />
+
+        {source && !loading && <WetFoodResultSection results={results} />}
+
+        <View style={styles.divider} />
+
+        <Text style={styles.sectionTitle}>2. รายการของที่ต้องซื้อ</Text>
+
+        <Text style={styles.description}>รายการประจำเดือน {currentMonth.slice(0, 7)}</Text>
+
+        <ShoppingProgress purchasedItems={purchasedItems} totalItems={totalItems} />
+
+        <Text style={styles.subTitle}>อาหารเปียก</Text>
+
+        <WetFoodShoppingList items={wetFoodShoppingList} purchaseChecks={purchaseChecks} onToggle={toggleWetFood} onOpenProductLink={openProductLink} />
+
+        <Text style={styles.subTitle}>ของใช้ประจำ</Text>
+
+        <MonthlyShoppingList loading={shoppingLoading} items={shoppingItems} onToggle={toggleShoppingItem} onOpenProductLink={openProductLink} />
+
+        <Text style={styles.subTitle}>เพิ่มรายการซื้อประจำ</Text>
+
+        <AddShoppingItemForm
+          name={newName}
+          quantity={newQuantity}
+          unit={newUnit}
+          productUrl={newProductUrl}
+          saving={saving}
+          onNameChange={setNewName}
+          onQuantityChange={setNewQuantity}
+          onUnitChange={setNewUnit}
+          onProductUrlChange={setNewProductUrl}
+          onSubmit={handleAddItem}
+        />
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const cardStyle = {
-  backgroundColor: "#FFFFFF",
-  borderRadius: 16,
-  padding: 16,
-  marginBottom: 12,
-  flexDirection: "row" as const,
-  alignItems: "center" as const,
-  justifyContent: "space-between" as const,
-  gap: 12,
-};
-
-const labelStyle = {
-  color: "#927B70",
-  fontSize: 14,
-};
-
-const inputStyle = {
-  backgroundColor: "#FFF9F5",
-  borderWidth: 1,
-  borderColor: "#EADBD2",
-  borderRadius: 10,
-  padding: 10,
-  color: "#49352D",
-  fontSize: 16,
-};
-
-const foodNameStyle = {
-  fontSize: 16,
-  fontWeight: "700" as const,
-  color: "#49352D",
-};
-
-const unitStyle = {
-  fontSize: 12,
-  color: "#927B70",
-  textAlign: "right" as const,
-  marginTop: 4,
-};
-
-const sectionTitleStyle = {
-  fontSize: 18,
-  fontWeight: "700" as const,
-  color: "#49352D",
-  marginTop: 16,
-  marginBottom: 12,
-};
-
-const summaryRowStyle = {
-  flexDirection: "row" as const,
-  justifyContent: "space-between" as const,
-  marginTop: 8,
-};
-
-const valueStyle = {
-  color: "#49352D",
-  fontWeight: "600" as const,
-};
-
-const buttonStyle = {
-  backgroundColor: "#B77B61",
-  padding: 12,
-  borderRadius: 10,
-  marginTop: 12,
-};
-
-const buttonTextStyle = {
-  color: "#FFFFFF",
-  textAlign: "center" as const,
-  fontWeight: "700" as const,
-};

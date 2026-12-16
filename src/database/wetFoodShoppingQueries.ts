@@ -22,7 +22,7 @@ export async function getWetFoodShoppingSource() {
     };
   }
 
-  const { data: foodData, error: foodError } = await supabase.from("foods").select("id, name, brand").in("id", foodIds).eq("food_type", "WET").eq("is_active", 1);
+  const { data: foodData, error: foodError } = await supabase.from("foods").select("id, name, brand, product_url").in("id", foodIds).eq("food_type", "WET").eq("is_active", 1);
 
   if (foodError) throw foodError;
 

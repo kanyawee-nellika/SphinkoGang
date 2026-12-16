@@ -49,26 +49,6 @@ export default function DailyFeedingCard({ plan, error }: DailyFeedingCardProps)
             ))}
           </>
         )}
-
-        <Text style={styles.feedingHeading}>Dry Food Targets</Text>
-
-        {plan.cats
-          .filter((cat, index, array) => array.findIndex((item) => item.cat_id === cat.cat_id) === index)
-          .map((cat) => {
-            const morning = plan.cats.find((item) => item.cat_id === cat.cat_id && item.meal === "MORNING");
-
-            const evening = plan.cats.find((item) => item.cat_id === cat.cat_id && item.meal === "EVENING");
-
-            return (
-              <View key={cat.cat_id} style={styles.feedingCat}>
-                <Text style={styles.feedingCatName}>🐱 {cat.cat_name}</Text>
-
-                <Text style={styles.feedingText}>Morning: {morning?.target_quantity ?? "-"} g</Text>
-
-                <Text style={styles.feedingText}>Evening: {evening?.target_quantity ?? "-"} g</Text>
-              </View>
-            );
-          })}
       </View>
     </View>
   );

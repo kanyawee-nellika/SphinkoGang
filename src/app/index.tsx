@@ -15,8 +15,8 @@ export default function HomeScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         <FeatureMenu />
-        <CatSection cats={cats} weights={weights} />
         <DailyFeedingCard plan={feedingPlan} error={feedingError} />
+        <CatSection cats={cats} weights={weights} />
       </ScrollView>
     </SafeAreaView>
   );
