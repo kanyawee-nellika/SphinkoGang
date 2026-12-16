@@ -3,15 +3,15 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 
 import {
-    ensureDailyFeedingRecords,
-    getDailyFeedingRecords,
-    saveActualQuantity,
-    saveFeedingStatus,
+  ensureDailyFeedingRecords,
+  getDailyFeedingRecords,
+  saveActualQuantity,
+  saveFeedingStatus,
 } from '@/database/dailyFeedingQueries';
 
 import type {
-    DailyFeedingRecord,
-    FeedingMeal,
+  DailyFeedingRecord,
+  FeedingMeal,
 } from '@/database/dailyFeedingQueries';
 
 type FeedingProgress = {
@@ -69,13 +69,19 @@ const saveActual = async (
   dailyFeedingItemId: string,
   actualQuantity: number | null
 ) => {
-  await saveActualQuantity(
-    db,
-    dailyFeedingItemId,
-    actualQuantity
-  );
+  await saveActualQuantity(db, dailyFeedingItemId, actualQuantity);
 
-  await loadRecords();
+  setRecords((previous) =>
+    previous.map((record) =>
+      record.daily_feeding_item_id === dailyFeedingItemId
+        ? {
+            ...record,
+            actual_quantity: actualQuantity,
+            status: actualQuantity === null ? 'PENDING' : 'COMPLETED',
+          }
+        : record
+    )
+  );
 };
 
 const getProgress = (meal: FeedingMeal): FeedingProgress => {
