@@ -15,6 +15,7 @@ export default function HomeScreen() {
     cats,
     feedingPlan,
     feedingError,
+    feedingProgress,
   } = useHomeData();
 
   return (
@@ -25,7 +26,10 @@ export default function HomeScreen() {
         <HomeHeader />
         <WelcomeCard />
         <CatSection cats={cats} />
-        <FeedingSummary />
+        <FeedingSummary
+          morningCompleted={feedingProgress.morningCompleted}
+          eveningCompleted={feedingProgress.eveningCompleted}
+        />
         <DailyFeedingCard
           plan={feedingPlan}
           error={feedingError}

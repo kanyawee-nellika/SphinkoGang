@@ -1,7 +1,15 @@
 
 import { StyleSheet, Text, View } from 'react-native';
 
-export default function FeedingSummary() {
+type FeedingSummaryProps = {
+  morningCompleted: number;
+  eveningCompleted: number;
+};
+
+export default function FeedingSummary({
+  morningCompleted,
+  eveningCompleted,
+}: FeedingSummaryProps) {
   return (
     <View>
       <Text style={styles.sectionTitle}>
@@ -10,15 +18,23 @@ export default function FeedingSummary() {
 
       <View style={styles.summaryCard}>
         <View style={styles.summaryItem}>
-          <Text style={styles.summaryNumber}>0/6</Text>
-          <Text style={styles.summaryLabel}>กินอาหารเช้าแล้ว</Text>
+          <Text style={styles.summaryNumber}>
+            {morningCompleted}/5
+          </Text>
+          <Text style={styles.summaryLabel}>
+            กินอาหารเช้าแล้ว
+          </Text>
         </View>
 
         <View style={styles.summaryDivider} />
 
         <View style={styles.summaryItem}>
-          <Text style={styles.summaryNumber}>0/6</Text>
-          <Text style={styles.summaryLabel}>กินอาหารเย็นแล้ว</Text>
+          <Text style={styles.summaryNumber}>
+            {eveningCompleted}/5
+          </Text>
+          <Text style={styles.summaryLabel}>
+            กินอาหารเย็นแล้ว
+          </Text>
         </View>
       </View>
     </View>
