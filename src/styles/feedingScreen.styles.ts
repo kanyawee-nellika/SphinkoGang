@@ -1,0 +1,153 @@
+import { StyleSheet } from "react-native";
+
+export const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#FFF9F5",
+  },
+  content: {
+    padding: 20,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: "#594438",
+  },
+  date: {
+    fontSize: 14,
+    color: "#A58B7C",
+    marginTop: 6,
+    marginBottom: 20,
+  },
+  card: {
+    backgroundColor: "#FFFFFF",
+    padding: 18,
+    borderRadius: 16,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: "#F0E5DD",
+  },
+  mealTitle: {
+    fontSize: 19,
+    fontWeight: "700",
+    color: "#80513D",
+  },
+  progress: {
+    fontSize: 13,
+    color: "#A58B7C",
+    marginTop: 6,
+    marginBottom: 14,
+  },
+  note: {
+    fontSize: 12,
+    color: "#A58B7C",
+    marginTop: 6,
+    marginBottom: 10,
+  },
+  foodRow: {
+    fontSize: 14,
+    color: "#594438",
+    paddingVertical: 4,
+  },
+  catCard: {
+    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderTopColor: "#F5EDE7",
+  },
+  catHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  catName: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: "#594438",
+  },
+  foodName: {
+    fontSize: 12,
+    color: "#A58B7C",
+    marginTop: 4,
+  },
+  saveStatus: {
+    fontSize: 11,
+    color: "#A58B7C",
+  },
+  amountRow: {
+    flexDirection: "row",
+    gap: 20,
+  },
+  amountColumn: {
+    flex: 1,
+  },
+  label: {
+    fontSize: 12,
+    color: "#A58B7C",
+    marginBottom: 6,
+  },
+  expected: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#80513D",
+    paddingVertical: 10,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: "#E8D8CD",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    fontSize: 17,
+    color: "#594438",
+    backgroundColor: "#FFFCFA",
+  },
+  bottomRow: {
+    marginTop: 12,
+  },
+  difference: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#80513D",
+  },
+  error: {
+    color: "#D04444",
+    marginBottom: 12,
+  },
+  addRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 12,
+  },
+  addInput: {
+    flex: 1,
+  },
+  addButton: {
+    backgroundColor: "#B87556",
+    borderRadius: 10,
+    paddingHorizontal: 20,
+    justifyContent: "center",
+  },
+  minusButton: {
+    backgroundColor: "#D04444",
+  },
+  addButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+    fontSize: 18,
+  },
+  historyButton: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E8D8CD",
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  historyButtonText: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#80513D",
+  },
+});

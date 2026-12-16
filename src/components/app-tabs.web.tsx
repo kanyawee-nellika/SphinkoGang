@@ -28,6 +28,9 @@ export default function AppTabs() {
           </TabTrigger>
         </CustomTabList>
       </TabList>
+      <TabList style={{ display: "none" }}>
+        <TabTrigger name="history" href="/history" />
+      </TabList>
     </Tabs>
   );
 }

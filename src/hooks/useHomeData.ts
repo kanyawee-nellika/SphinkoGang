@@ -1,31 +1,22 @@
 import { useFocusEffect } from "expo-router";
-import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
 
-import { getDailyFeedingPlan } from "@/database/feedingQueries";
+import type { FeedingProgress } from "@/database/feedingQueries";
+import { getDailyFeedingPlan, getFeedingProgress } from "@/database/feedingQueries";
 import type { Cat } from "@/types/cat";
 import { supabase } from "@/utils/supabase";
 
 type DailyFeedingPlan = Awaited<ReturnType<typeof getDailyFeedingPlan>>;
 
-type FeedingProgress = {
-  morningCompleted: number;
-  eveningCompleted: number;
-};
-
-function getTodayDate() {
-  const today = new Date();
-
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
+function getTodayDate(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
 }
 
 export function useHomeData() {
-  const db = useSQLiteContext();
-
   const [cats, setCats] = useState<Cat[]>([]);
   const [feedingPlan, setFeedingPlan] = useState<DailyFeedingPlan | null>(null);
   const [feedingError, setFeedingError] = useState<string | null>(null);
@@ -41,35 +32,10 @@ export function useHomeData() {
 
       async function loadData() {
         try {
-          const today = getTodayDate();
+          const now = new Date();
+          const today = getTodayDate(now);
 
-          const [catResult, planResult, progressResult] = await Promise.all([
-            supabase.from("cats").select("*").order("id"),
-
-            getDailyFeedingPlan(new Date()),
-
-            db.getFirstAsync<FeedingProgress>(
-              `SELECT
-                   COUNT(
-                     CASE WHEN df.meal = 'MORNING'
-                       AND df.status = 'COMPLETED'
-                     THEN 1 END
-                   ) AS morningCompleted,
-
-                   COUNT(
-                     CASE WHEN df.meal = 'EVENING'
-                       AND df.status = 'COMPLETED'
-                     THEN 1 END
-                   ) AS eveningCompleted
-
-                 FROM daily_feedings df
-                 INNER JOIN cats c
-                   ON c.id = df.cat_id
-                 WHERE df.feeding_date = ?
-                   AND c.care_type = 'NORMAL'`,
-              [today],
-            ),
-          ]);
+          const [catResult, planResult, progress] = await Promise.all([supabase.from("cats").select("*").order("id"), getDailyFeedingPlan(now), getFeedingProgress(today)]);
 
           if (catResult.error) {
             throw catResult.error;
@@ -78,10 +44,7 @@ export function useHomeData() {
           if (isActive) {
             setCats(catResult.data as Cat[]);
             setFeedingPlan(planResult);
-            setFeedingProgress({
-              morningCompleted: progressResult?.morningCompleted ?? 0,
-              eveningCompleted: progressResult?.eveningCompleted ?? 0,
-            });
+            setFeedingProgress(progress);
             setFeedingError(null);
           }
         } catch (error) {
@@ -96,7 +59,7 @@ export function useHomeData() {
       return () => {
         isActive = false;
       };
-    }, [db]),
+    }, []),
   );
 
   return {

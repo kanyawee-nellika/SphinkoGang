@@ -64,22 +64,7 @@ export async function ensureDailyFeedingRecords(date: string) {
 
   // 3. Calculate feeding day information
   const selectedDate = getSelectedDate(date);
-
-  console.log("DEBUG ensureDailyFeedingRecords:", selectedDate, selectedDate instanceof Date);
-
-  console.log("DEBUG getFeedingDayInfo input:", {
-    value: selectedDate,
-    constructor: selectedDate?.constructor?.name,
-    isDate: selectedDate instanceof Date,
-    type: typeof selectedDate,
-  });
-
   const dayInfo = getFeedingDayInfo(selectedDate, plan.start_date);
-
-  console.log("DEBUG date:", date);
-  console.log("DEBUG selectedDate:", selectedDate);
-  console.log("DEBUG constructor:", selectedDate.constructor.name);
-  console.log("DEBUG is Date:", selectedDate instanceof Date);
 
   // 4. Get planned food items
   const { data: planItems, error: itemsError } = await supabase

@@ -1,0 +1,43 @@
+import { Text, View } from "react-native";
+
+import type { DailyFeedingRecord } from "@/database/dailyFeedingQueries";
+import { styles } from "@/styles/feedingScreen.styles";
+
+import FeedingRecordRow from "./FeedingRecordRow";
+
+type Props = {
+  title: string;
+  records: DailyFeedingRecord[];
+  progress: { completed: number; total: number };
+  inputs: Record<string, string>;
+  savingItems: Record<string, boolean>;
+  onChange: (itemId: string, value: string) => void;
+  onAdd: (itemId: string, amount: number) => Promise<boolean>;
+};
+
+export default function MealCard({ title, records, progress, inputs, savingItems, onChange, onAdd }: Props) {
+  return (
+    <View style={styles.card}>
+      <Text style={styles.mealTitle}>{title}</Text>
+
+      <Text style={styles.progress}>
+        {progress.completed} / {progress.total} cats recorded
+      </Text>
+
+      {records.map((record) => {
+        const itemId = record.daily_feeding_item_id;
+
+        return (
+          <FeedingRecordRow
+            key={itemId}
+            record={record}
+            inputValue={inputs[itemId] ?? ""}
+            saving={savingItems[itemId] ?? false}
+            onChange={(value) => onChange(itemId, value)}
+            onAdd={(amount) => onAdd(itemId, amount)}
+          />
+        );
+      })}
+    </View>
+  );
+}

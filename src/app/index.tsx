@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { ScrollView, StatusBar } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -9,14 +8,9 @@ import HomeHeader from "@/components/home/HomeHeader";
 import WelcomeCard from "@/components/home/WelcomeCard";
 
 import { useHomeData } from "@/hooks/useHomeData";
-import { testSupabaseConnection } from "@/utils/testSupabase";
 
 export default function HomeScreen() {
   const { cats, feedingPlan, feedingError, feedingProgress } = useHomeData();
-
-  useEffect(() => {
-    testSupabaseConnection();
-  }, []);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#FFF9F5" }}>
