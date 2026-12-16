@@ -121,6 +121,7 @@ export const styles = StyleSheet.create({
   },
   addInput: {
     flex: 1,
+    minWidth: 0,
   },
   addButton: {
     backgroundColor: "#B87556",

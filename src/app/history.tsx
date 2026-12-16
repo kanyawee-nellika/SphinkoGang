@@ -71,7 +71,7 @@ export default function HistoryScreen() {
                 <View style={styles.headerRow}>
                   <Text style={[styles.catCell, styles.headerText]}>Cat</Text>
                   <Text style={[styles.mealCell, styles.headerText, { textAlign: "center" }]}>🌅 Morning</Text>
-                  <Text style={[styles.mealCell, styles.headerText, { textAlign: "center" }]}>🌙 Dinner</Text>
+                  <Text style={[styles.mealCell, styles.headerText, { textAlign: "center" }]}>🌙 Evening</Text>
                 </View>
 
                 {table.cats.map((cat) => (

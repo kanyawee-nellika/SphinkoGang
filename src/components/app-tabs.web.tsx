@@ -22,10 +22,6 @@ export default function AppTabs() {
           <TabTrigger name="feeding" href="/feeding" asChild>
             <TabButton>Feeding</TabButton>
           </TabTrigger>
-
-          <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
-          </TabTrigger>
         </CustomTabList>
       </TabList>
       <TabList style={{ display: "none" }}>
