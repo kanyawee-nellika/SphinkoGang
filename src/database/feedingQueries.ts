@@ -1,104 +1,95 @@
-
-import type { SQLiteDatabase } from 'expo-sqlite';
-
-import { getFeedingDayInfo } from '@/utils/feedingPlan';
+import { getFeedingDayInfo } from "@/utils/feedingPlan";
+import { supabase } from "@/utils/supabase";
 
 type FeedingCat = {
-    cat_id: string;
-    cat_name: string;
-    meal: 'MORNING' | 'EVENING';
-    food_id: string;
-    target_quantity: number;
-    food_name: string;
+  cat_id: string;
+  cat_name: string;
+  meal: "MORNING" | "EVENING";
+  food_id: string;
+  target_quantity: number;
+  food_name: string;
 };
 
 type WetFood = {
-    food_name: string;
-    quantity: number;
-    unit: string;
-    sort_order: number;
+  food_name: string;
+  quantity: number;
+  unit: string;
+  sort_order: number;
 };
 
-export async function getDailyFeedingPlan(
-    db: SQLiteDatabase,
-    selectedDate: Date
-) {
-    // 1. Get the active feeding plan
-    const plan = await db.getFirstAsync<{
-        id: string;
-        start_date: string;
-    }>(
-        `SELECT id, start_date
-     FROM feeding_plans
-     WHERE is_active = 1
-     ORDER BY created_at DESC
-     LIMIT 1`
-    );
+export async function getDailyFeedingPlan(selectedDate: Date) {
+  // 1. Get the active feeding plan
+  const { data: plan, error: planError } = await supabase.from("feeding_plans").select("id, start_date").eq("is_active", 1).order("created_at", { ascending: false }).limit(1).maybeSingle();
 
-    if (!plan) {
-        throw new Error('No active feeding plan found.');
-    }
+  if (planError) throw planError;
 
-    // 2. Calculate the week and day type
-    const dayInfo = getFeedingDayInfo(
-        selectedDate,
-        plan.start_date
-    );
+  if (!plan) {
+    throw new Error("No active feeding plan found.");
+  }
 
-    // 3. Get dry-food targets for the five normal cats
-    const cats = await db.getAllAsync<FeedingCat>(
-        `SELECT
-       c.id AS cat_id,
-       c.name AS cat_name,
-       fpi.meal,
-       fpi.food_id,
-       fpi.target_quantity,
-       f.name AS food_name
-     FROM feeding_plan_items fpi
-     INNER JOIN cats c
-       ON c.id = fpi.cat_id
-     INNER JOIN foods f
-       ON f.id = fpi.food_id
-     WHERE fpi.plan_id = ?
-       AND fpi.day_type = ?
-       AND fpi.week_no = ?
-       AND c.care_type = 'NORMAL'
-     ORDER BY
-       c.id,
-       CASE fpi.meal
-         WHEN 'MORNING' THEN 1
-         ELSE 2
-       END`,
-        [plan.id, dayInfo.dayType, dayInfo.weekNo]
-    );
+  // 2. Calculate the week and day type
+  const dayInfo = getFeedingDayInfo(selectedDate, plan.start_date);
 
-    // 4. Get the shared wet-food menu
-    let wetFoods: WetFood[] = [];
+  // 3. Get data needed for the feeding plan
+  const [itemsResult, catsResult, foodsResult] = await Promise.all([
+    supabase.from("feeding_plan_items").select("cat_id, meal, food_id, target_quantity").eq("plan_id", plan.id).eq("day_type", dayInfo.dayType).eq("week_no", dayInfo.weekNo),
 
-    if (dayInfo.dayType === 'WET_DAY') {
-        wetFoods = await db.getAllAsync<WetFood>(
-            `SELECT
-         f.name AS food_name,
-         wfs.quantity,
-         wfs.unit,
-         wfs.sort_order
-       FROM wet_food_schedule wfs
-       INNER JOIN foods f
-         ON f.id = wfs.food_id
-       WHERE wfs.plan_id = ?
-         AND wfs.weekday = ?
-         AND (
-           wfs.week_parity = 'ALL'
-           OR wfs.week_parity = ?
-         )
-       ORDER BY wfs.sort_order`,
-            [plan.id, dayInfo.weekday, dayInfo.weekParity]
-        );
-    }
+    supabase.from("cats").select("id, name").eq("care_type", "NORMAL"),
 
-    return {
-        dateInfo: dayInfo,
-        cats,
-        wetFoods,
-    };
+    supabase.from("foods").select("id, name"),
+  ]);
+
+  if (itemsResult.error) throw itemsResult.error;
+  if (catsResult.error) throw catsResult.error;
+  if (foodsResult.error) throw foodsResult.error;
+
+  const catMap = new Map(catsResult.data.map((cat) => [cat.id, cat.name]));
+
+  const foodMap = new Map(foodsResult.data.map((food) => [food.id, food.name]));
+
+  const cats: FeedingCat[] = itemsResult.data
+    .filter((item) => catMap.has(item.cat_id))
+    .map((item) => ({
+      cat_id: item.cat_id,
+      cat_name: catMap.get(item.cat_id)!,
+      meal: item.meal,
+      food_id: item.food_id,
+      target_quantity: item.target_quantity,
+      food_name: foodMap.get(item.food_id) ?? "",
+    }))
+    .sort((a, b) => {
+      const catOrder = a.cat_id.localeCompare(b.cat_id);
+
+      if (catOrder !== 0) return catOrder;
+
+      return a.meal === "MORNING" ? -1 : 1;
+    });
+
+  // 4. Get the shared wet-food menu
+  let wetFoods: WetFood[] = [];
+
+  if (dayInfo.dayType === "WET_DAY") {
+    const { data: schedule, error: scheduleError } = await supabase
+      .from("wet_food_schedule")
+      .select("food_id, quantity, unit, sort_order")
+      .eq("plan_id", plan.id)
+      .eq("weekday", dayInfo.weekday)
+      .in("week_parity", ["ALL", dayInfo.weekParity])
+      .order("sort_order");
+
+    if (scheduleError) throw scheduleError;
+
+    wetFoods = schedule.map((item) => ({
+      food_name: foodMap.get(item.food_id) ?? "",
+      quantity: item.quantity,
+      unit: item.unit,
+      sort_order: item.sort_order,
+    }));
+  }
+
+  return {
+    dateInfo: dayInfo,
+    cats,
+    wetFoods,
+  };
 }

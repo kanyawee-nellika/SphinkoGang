@@ -1,24 +1,12 @@
+import { TabList, TabListProps, Tabs, TabSlot, TabTrigger, TabTriggerSlotProps } from "expo-router/ui";
+import { SymbolView } from "expo-symbols";
+import type { ComponentProps } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 
-import {
-  TabList,
-  TabListProps,
-  Tabs,
-  TabSlot,
-  TabTrigger,
-  TabTriggerSlotProps,
-} from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
-import type { ComponentProps } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Colors } from "@/constants/theme";
 
-import { Colors } from '@/constants/theme';
-
-import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
+import { ThemedText } from "./themed-text";
+import { ThemedView } from "./themed-view";
 
 export default function AppTabs() {
   return (
@@ -44,50 +32,25 @@ export default function AppTabs() {
   );
 }
 
-type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
-  Pick<ComponentProps<typeof Pressable>, 'ref'>;
+type TabButtonProps = Omit<TabTriggerSlotProps, "ref"> & Pick<ComponentProps<typeof Pressable>, "ref">;
 
-export function TabButton({
-  children,
-  isFocused,
-  ...props
-}: TabButtonProps) {
-  let icon:
-    | 'house.fill'
-    | 'fork.knife'
-    | 'square.grid.2x2.fill';
+export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
+  let icon: "house.fill" | "fork.knife" | "square.grid.2x2.fill";
 
-  if (children === 'Home') {
-    icon = 'house.fill';
-  } else if (children === 'Feeding') {
-    icon = 'fork.knife';
+  if (children === "Home") {
+    icon = "house.fill";
+  } else if (children === "Feeding") {
+    icon = "fork.knife";
   } else {
-    icon = 'square.grid.2x2.fill';
+    icon = "square.grid.2x2.fill";
   }
 
   return (
-    <Pressable
-      {...props}
-      style={({ pressed }) => [
-        styles.tabButton,
-        pressed && styles.pressed,
-      ]}
-    >
+    <Pressable {...props} style={({ pressed }) => [styles.tabButton, pressed && styles.pressed]}>
       <View style={styles.tabContent}>
-        <SymbolView
-          name={icon}
-          size={21}
-          tintColor={
-            isFocused
-    ? Colors.light.text
-    : Colors.light.textSecondary
-          }
-        />
+        <SymbolView name={icon} size={21} tintColor={isFocused ? Colors.light.text : Colors.light.textSecondary} />
 
-        <ThemedText
-          type="small"
-          themeColor={isFocused ? 'text' : 'textSecondary'}
-        >
+        <ThemedText type="small" themeColor={isFocused ? "text" : "textSecondary"}>
           {children}
         </ThemedText>
       </View>
@@ -98,10 +61,7 @@ export function TabButton({
 export function CustomTabList(props: TabListProps) {
   return (
     <View {...props} style={styles.tabListContainer}>
-      <ThemedView
-        type="backgroundElement"
-        style={styles.innerContainer}
-      >
+      <ThemedView type="backgroundElement" style={styles.innerContainer}>
         {props.children}
       </ThemedView>
     </View>
@@ -110,20 +70,20 @@ export function CustomTabList(props: TabListProps) {
 
 const styles = StyleSheet.create({
   tabListContainer: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 12,
     left: 0,
-    width: '100%',
+    width: "100%",
     paddingHorizontal: 16,
-    alignItems: 'center',
+    alignItems: "center",
   },
 
   innerContainer: {
-    width: '100%',
+    width: "100%",
     maxWidth: 520,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 24,
@@ -131,14 +91,14 @@ const styles = StyleSheet.create({
 
   tabButton: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: 6,
   },
 
   tabContent: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: 4,
   },
 

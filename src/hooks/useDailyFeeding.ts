@@ -1,18 +1,8 @@
+import { useCallback, useEffect, useState } from "react";
 
-import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useState } from 'react';
+import { ensureDailyFeedingRecords, getDailyFeedingRecords, saveActualQuantity, saveFeedingStatus } from "@/database/dailyFeedingQueries";
 
-import {
-  ensureDailyFeedingRecords,
-  getDailyFeedingRecords,
-  saveActualQuantity,
-  saveFeedingStatus,
-} from '@/database/dailyFeedingQueries';
-
-import type {
-  DailyFeedingRecord,
-  FeedingMeal,
-} from '@/database/dailyFeedingQueries';
+import type { DailyFeedingRecord, FeedingMeal } from "@/database/dailyFeedingQueries";
 
 type FeedingProgress = {
   completed: number;
@@ -20,8 +10,6 @@ type FeedingProgress = {
 };
 
 export function useDailyFeeding(date: string) {
-  const db = useSQLiteContext();
-
   const [records, setRecords] = useState<DailyFeedingRecord[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -29,73 +17,45 @@ export function useDailyFeeding(date: string) {
     setLoading(true);
 
     try {
-      await ensureDailyFeedingRecords(db, date);
-      const result = await getDailyFeedingRecords(db, date);
+      await ensureDailyFeedingRecords(date);
+      const result = await getDailyFeedingRecords(date);
       setRecords(result);
+    } catch (error) {
+      console.error("Failed to load daily feeding:", error);
+      throw error;
     } finally {
       setLoading(false);
     }
-  }, [db, date]);
+  }, [date]);
 
   useEffect(() => {
-    loadRecords();
+    loadRecords().catch(() => {});
   }, [loadRecords]);
 
-  const toggleFeeding = async (
-    catId: string,
-    meal: FeedingMeal
-  ) => {
-    const currentRecord = records.find(
-      (record) =>
-        record.cat_id === catId &&
-        record.meal === meal
-    );
+  const toggleFeeding = async (catId: string, meal: FeedingMeal) => {
+    const currentRecord = records.find((record) => record.cat_id === catId && record.meal === meal);
 
-    const completed =
-      currentRecord?.status !== 'COMPLETED';
+    const completed = currentRecord?.status !== "COMPLETED";
 
-    await saveFeedingStatus(
-      db,
-      date,
-      catId,
-      meal,
-      completed
-    );
+    await saveFeedingStatus(date, catId, meal, completed);
 
     await loadRecords();
   };
 
-const saveActual = async (
-  dailyFeedingItemId: string,
-  actualQuantity: number | null
-) => {
-  await saveActualQuantity(db, dailyFeedingItemId, actualQuantity);
+  const saveActual = async (dailyFeedingItemId: string, actualQuantity: number | null) => {
+    await saveActualQuantity(dailyFeedingItemId, actualQuantity);
 
-  setRecords((previous) =>
-    previous.map((record) =>
-      record.daily_feeding_item_id === dailyFeedingItemId
-        ? {
-            ...record,
-            actual_quantity: actualQuantity,
-            status: actualQuantity === null ? 'PENDING' : 'COMPLETED',
-          }
-        : record
-    )
-  );
-};
-
-const getProgress = (meal: FeedingMeal): FeedingProgress => {
-  const mealRecords = records.filter(
-    (record) => record.meal === meal
-  );
-
-  return {
-    completed: mealRecords.filter(
-      (record) => record.actual_quantity !== null
-    ).length,
-    total: 5,
+    await loadRecords();
   };
-};
+
+  const getProgress = (meal: FeedingMeal): FeedingProgress => {
+    const mealRecords = records.filter((record) => record.meal === meal);
+
+    return {
+      completed: mealRecords.filter((record) => record.actual_quantity !== null).length,
+      total: 5,
+    };
+  };
 
   return {
     records,

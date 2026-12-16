@@ -1,8 +1,7 @@
+import type { SQLiteDatabase } from "expo-sqlite";
 
-import type { SQLiteDatabase } from 'expo-sqlite';
-
-const PLAN_ID = 'plan-001';
-const DRY_FOOD_ID = 'food-001';
+const PLAN_ID = "plan-001";
+const DRY_FOOD_ID = "food-001";
 
 export async function seedFeedingPlan(db: SQLiteDatabase) {
   // Create the default feeding plan
@@ -12,14 +11,14 @@ export async function seedFeedingPlan(db: SQLiteDatabase) {
       name,
       start_date
     ) VALUES (?, ?, ?)`,
-    [PLAN_ID, 'Normal Cats Feeding Plan', '2026-12-11']
+    [PLAN_ID, "Normal Cats Feeding Plan", "2026-12-11"],
   );
 
   // Dry food targets for the five normal cats
   const cats = [
     {
-      id: 'cat-004',
-      name: 'น้องเสือ',
+      id: "cat-004",
+      name: "น้องเสือ",
       wetDay: [
         [26, 29],
         [29, 31.5],
@@ -29,8 +28,8 @@ export async function seedFeedingPlan(db: SQLiteDatabase) {
       dryOnlyDay: [28, 30.5, 33, 35],
     },
     {
-      id: 'cat-006',
-      name: 'ตัวเล็ก',
+      id: "cat-006",
+      name: "ตัวเล็ก",
       wetDay: [
         [26, 29],
         [29.5, 32.5],
@@ -40,8 +39,8 @@ export async function seedFeedingPlan(db: SQLiteDatabase) {
       dryOnlyDay: [28.5, 31, 33.5, 36],
     },
     {
-      id: 'cat-005',
-      name: 'แสบ',
+      id: "cat-005",
+      name: "แสบ",
       wetDay: [
         [26, 31.5],
         [31.5, 36.5],
@@ -51,8 +50,8 @@ export async function seedFeedingPlan(db: SQLiteDatabase) {
       dryOnlyDay: [29.5, 33, 36.5, 40],
     },
     {
-      id: 'cat-003',
-      name: 'มีโชค',
+      id: "cat-003",
+      name: "มีโชค",
       wetDay: [
         [26, 27.5],
         [27.5, 28.5],
@@ -62,8 +61,8 @@ export async function seedFeedingPlan(db: SQLiteDatabase) {
       dryOnlyDay: [27.5, 29, 30.5, 32],
     },
     {
-      id: 'cat-002',
-      name: 'ละออ',
+      id: "cat-002",
+      name: "ละออ",
       wetDay: [
         [26, 31],
         [31, 36],
@@ -74,7 +73,7 @@ export async function seedFeedingPlan(db: SQLiteDatabase) {
     },
   ];
 
-  const meals = ['MORNING', 'EVENING'] as const;
+  const meals = ["MORNING", "EVENING"] as const;
 
   for (const cat of cats) {
     for (let week = 1; week <= 4; week++) {
@@ -92,17 +91,7 @@ export async function seedFeedingPlan(db: SQLiteDatabase) {
             target_quantity,
             unit
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [
-            `plan-item-${cat.id}-wet-${week}-${i}`,
-            PLAN_ID,
-            cat.id,
-            'WET_DAY',
-            week,
-            meals[i],
-            DRY_FOOD_ID,
-            cat.wetDay[week - 1][i],
-            'g',
-          ]
+          [`plan-item-${cat.id}-wet-${week}-${i}`, PLAN_ID, cat.id, "WET_DAY", week, meals[i], DRY_FOOD_ID, cat.wetDay[week - 1][i], "g"],
         );
       }
 
@@ -120,17 +109,7 @@ export async function seedFeedingPlan(db: SQLiteDatabase) {
             target_quantity,
             unit
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [
-            `plan-item-${cat.id}-dry-${week}-${i}`,
-            PLAN_ID,
-            cat.id,
-            'DRY_ONLY_DAY',
-            week,
-            meals[i],
-            DRY_FOOD_ID,
-            cat.dryOnlyDay[week - 1],
-            'g',
-          ]
+          [`plan-item-${cat.id}-dry-${week}-${i}`, PLAN_ID, cat.id, "DRY_ONLY_DAY", week, meals[i], DRY_FOOD_ID, cat.dryOnlyDay[week - 1], "g"],
         );
       }
     }
@@ -141,68 +120,68 @@ export async function seedFeedingPlan(db: SQLiteDatabase) {
   const wetSchedule = [
     // Monday: RC 1 + Pramy Red 3
     {
-      id: 'wet-mon-rc',
+      id: "wet-mon-rc",
       weekday: 1,
-      parity: 'ALL',
-      foodId: 'food-003',
+      parity: "ALL",
+      foodId: "food-003",
       quantity: 1,
       order: 1,
     },
     {
-      id: 'wet-mon-pramy',
+      id: "wet-mon-pramy",
       weekday: 1,
-      parity: 'ALL',
-      foodId: 'food-004',
+      parity: "ALL",
+      foodId: "food-004",
       quantity: 3,
       order: 2,
     },
 
     // Wednesday: Odd week = Nekko Blue 4
     {
-      id: 'wet-wed-odd',
+      id: "wet-wed-odd",
       weekday: 3,
-      parity: 'ODD',
-      foodId: 'food-007',
+      parity: "ODD",
+      foodId: "food-007",
       quantity: 4,
       order: 1,
     },
 
     // Wednesday: Even week = Nekko Orange 4
     {
-      id: 'wet-wed-even',
+      id: "wet-wed-even",
       weekday: 3,
-      parity: 'EVEN',
-      foodId: 'food-006',
+      parity: "EVEN",
+      foodId: "food-006",
       quantity: 4,
       order: 1,
     },
 
     // Friday: Pramy Blue 4
     {
-      id: 'wet-fri-pramy',
+      id: "wet-fri-pramy",
       weekday: 5,
-      parity: 'ALL',
-      foodId: 'food-005',
+      parity: "ALL",
+      foodId: "food-005",
       quantity: 4,
       order: 1,
     },
 
     // Sunday: Odd week = Nekko Red 4
     {
-      id: 'wet-sun-odd',
+      id: "wet-sun-odd",
       weekday: 0,
-      parity: 'ODD',
-      foodId: 'food-009',
+      parity: "ODD",
+      foodId: "food-009",
       quantity: 4,
       order: 1,
     },
 
     // Sunday: Even week = Nekko Green 4
     {
-      id: 'wet-sun-even',
+      id: "wet-sun-even",
       weekday: 0,
-      parity: 'EVEN',
-      foodId: 'food-008',
+      parity: "EVEN",
+      foodId: "food-008",
       quantity: 4,
       order: 1,
     },
@@ -220,16 +199,7 @@ export async function seedFeedingPlan(db: SQLiteDatabase) {
         unit,
         sort_order
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        item.id,
-        PLAN_ID,
-        item.weekday,
-        item.parity,
-        item.foodId,
-        item.quantity,
-        'pouch',
-        item.order,
-      ]
+      [item.id, PLAN_ID, item.weekday, item.parity, item.foodId, item.quantity, "pouch", item.order],
     );
   }
 }

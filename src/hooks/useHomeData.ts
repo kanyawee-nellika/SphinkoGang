@@ -1,14 +1,12 @@
+import { useFocusEffect } from "expo-router";
+import { useSQLiteContext } from "expo-sqlite";
+import { useCallback, useState } from "react";
 
-import { useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { getDailyFeedingPlan } from "@/database/feedingQueries";
+import type { Cat } from "@/types/cat";
+import { supabase } from "@/utils/supabase";
 
-import { getDailyFeedingPlan } from '@/database/feedingQueries';
-import type { Cat } from '@/types/cat';
-
-type DailyFeedingPlan = Awaited<
-  ReturnType<typeof getDailyFeedingPlan>
->;
+type DailyFeedingPlan = Awaited<ReturnType<typeof getDailyFeedingPlan>>;
 
 type FeedingProgress = {
   morningCompleted: number;
@@ -19,8 +17,8 @@ function getTodayDate() {
   const today = new Date();
 
   const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
 }
@@ -29,16 +27,13 @@ export function useHomeData() {
   const db = useSQLiteContext();
 
   const [cats, setCats] = useState<Cat[]>([]);
-  const [feedingPlan, setFeedingPlan] =
-    useState<DailyFeedingPlan | null>(null);
-  const [feedingError, setFeedingError] =
-    useState<string | null>(null);
+  const [feedingPlan, setFeedingPlan] = useState<DailyFeedingPlan | null>(null);
+  const [feedingError, setFeedingError] = useState<string | null>(null);
 
-  const [feedingProgress, setFeedingProgress] =
-    useState<FeedingProgress>({
-      morningCompleted: 0,
-      eveningCompleted: 0,
-    });
+  const [feedingProgress, setFeedingProgress] = useState<FeedingProgress>({
+    morningCompleted: 0,
+    eveningCompleted: 0,
+  });
 
   useFocusEffect(
     useCallback(() => {
@@ -48,16 +43,13 @@ export function useHomeData() {
         try {
           const today = getTodayDate();
 
-          const [catResult, planResult, progressResult] =
-            await Promise.all([
-              db.getAllAsync<Cat>(
-                `SELECT * FROM cats`
-              ),
+          const [catResult, planResult, progressResult] = await Promise.all([
+            supabase.from("cats").select("*").order("id"),
 
-              getDailyFeedingPlan(db, new Date()),
+            getDailyFeedingPlan(new Date()),
 
-              db.getFirstAsync<FeedingProgress>(
-                `SELECT
+            db.getFirstAsync<FeedingProgress>(
+              `SELECT
                    COUNT(
                      CASE WHEN df.meal = 'MORNING'
                        AND df.status = 'COMPLETED'
@@ -75,28 +67,26 @@ export function useHomeData() {
                    ON c.id = df.cat_id
                  WHERE df.feeding_date = ?
                    AND c.care_type = 'NORMAL'`,
-                [today]
-              ),
-            ]);
+              [today],
+            ),
+          ]);
+
+          if (catResult.error) {
+            throw catResult.error;
+          }
 
           if (isActive) {
-            setCats(catResult);
+            setCats(catResult.data as Cat[]);
             setFeedingPlan(planResult);
             setFeedingProgress({
-              morningCompleted:
-                progressResult?.morningCompleted ?? 0,
-              eveningCompleted:
-                progressResult?.eveningCompleted ?? 0,
+              morningCompleted: progressResult?.morningCompleted ?? 0,
+              eveningCompleted: progressResult?.eveningCompleted ?? 0,
             });
             setFeedingError(null);
           }
         } catch (error) {
           if (isActive) {
-            setFeedingError(
-              error instanceof Error
-                ? error.message
-                : 'Something went wrong.'
-            );
+            setFeedingError(error instanceof Error ? error.message : "Something went wrong.");
           }
         }
       }
@@ -106,7 +96,7 @@ export function useHomeData() {
       return () => {
         isActive = false;
       };
-    }, [db])
+    }, [db]),
   );
 
   return {

@@ -1,9 +1,6 @@
+import type { SQLiteDatabase } from "expo-sqlite";
 
-import type { SQLiteDatabase } from 'expo-sqlite';
-
-export async function createTables(
-  db: SQLiteDatabase
-) {
+export async function createTables(db: SQLiteDatabase) {
   await db.execAsync(`
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;

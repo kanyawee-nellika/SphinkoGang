@@ -1,14 +1,11 @@
-
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from "react-native";
 
 export default function HomeHeader() {
   return (
     <View style={styles.header}>
       <View>
         <Text style={styles.logo}>SphinkoGang 🐾</Text>
-        <Text style={styles.subtitle}>
-          CAT CARE DASHBOARD
-        </Text>
+        <Text style={styles.subtitle}>CAT CARE DASHBOARD</Text>
       </View>
 
       <Text style={styles.headerEmoji}>🏠</Text>
@@ -21,19 +18,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 15,
     paddingBottom: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   logo: {
     fontSize: 25,
-    fontWeight: '800',
-    color: '#B87556',
+    fontWeight: "800",
+    color: "#B87556",
   },
   subtitle: {
     fontSize: 10,
     letterSpacing: 2,
-    color: '#A58B7C',
+    color: "#A58B7C",
     marginTop: 4,
   },
   headerEmoji: {
