@@ -65,6 +65,29 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#594438",
   },
+  catTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: "#B87556",
+    backgroundColor: "#FFFCFA",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkboxChecked: {
+    backgroundColor: "#B87556",
+  },
+  checkboxMark: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "700",
+  },
   foodName: {
     fontSize: 12,
     color: "#A58B7C",

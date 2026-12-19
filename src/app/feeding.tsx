@@ -38,7 +38,7 @@ export default function FeedingScreen() {
 
   const { records, loading, saveActual, getProgress } = useDailyFeeding(date);
 
-  const { inputs, savingItems, changeInput, addAmount } = useActualInputs({
+  const { inputs, savingItems, changeInput, addAmount, setAmount } = useActualInputs({
     records,
     saveActual,
     onError: setPlanError,
@@ -104,6 +104,7 @@ export default function FeedingScreen() {
                 savingItems={savingItems}
                 onChange={changeInput}
                 onAdd={addAmount}
+                onSetAmount={setAmount}
                 isExpanded={expandedMeals[meal.key]}
                 onToggle={() =>
                   setExpandedMeals((prev) => ({

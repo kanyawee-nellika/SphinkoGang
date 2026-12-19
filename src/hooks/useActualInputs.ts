@@ -61,33 +61,38 @@ export function useActualInputs({ records, saveActual, onError }: Options) {
     }, 800);
   };
 
-  // Add (+) or subtract (-) from the current total and save right away
-  const addAmount = async (itemId: string, amount: number) => {
-    if (!Number.isFinite(amount) || amount === 0) return false;
-
+  // Set an exact amount (null clears it) and save right away
+  const setAmount = async (itemId: string, amount: number | null) => {
     // Cancel any pending auto-save so it can't overwrite this change
     if (saveTimers.current[itemId]) {
       clearTimeout(saveTimers.current[itemId]);
     }
 
-    const current = Number(inputs[itemId]);
-    const base = Number.isFinite(current) ? current : 0;
-    const next = Math.max(0, Number((base + amount).toFixed(2)));
-
-    setInputs((previous) => ({ ...previous, [itemId]: next === 0 ? "" : String(next) }));
+    setInputs((previous) => ({ ...previous, [itemId]: amount === null ? "" : String(amount) }));
     setSavingItems((previous) => ({ ...previous, [itemId]: true }));
 
     try {
-      await saveActual(itemId, next === 0 ? null : next);
+      await saveActual(itemId, amount);
       onError(null);
     } catch (error) {
       onError(error instanceof Error ? error.message : "Could not save actual amount.");
     } finally {
       setSavingItems((previous) => ({ ...previous, [itemId]: false }));
     }
+  };
+
+  // Add (+) or subtract (-) from the current total and save right away
+  const addAmount = async (itemId: string, amount: number) => {
+    if (!Number.isFinite(amount) || amount === 0) return false;
+
+    const current = Number(inputs[itemId]);
+    const base = Number.isFinite(current) ? current : 0;
+    const next = Math.max(0, Number((base + amount).toFixed(2)));
+
+    await setAmount(itemId, next === 0 ? null : next);
 
     return true;
   };
 
-  return { inputs, savingItems, changeInput, addAmount };
+  return { inputs, savingItems, changeInput, addAmount, setAmount };
 }

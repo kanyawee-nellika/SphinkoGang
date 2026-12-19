@@ -13,11 +13,12 @@ type Props = {
   savingItems: Record<string, boolean>;
   onChange: (itemId: string, value: string) => void;
   onAdd: (itemId: string, amount: number) => Promise<boolean>;
+  onSetAmount: (itemId: string, amount: number | null) => Promise<void>;
   isExpanded: boolean;
   onToggle: () => void;
 };
 
-export default function MealCard({ title, records, progress, inputs, savingItems, onChange, onAdd, isExpanded, onToggle }: Props) {
+export default function MealCard({ title, records, progress, inputs, savingItems, onChange, onAdd, onSetAmount, isExpanded, onToggle }: Props) {
   return (
     <View style={styles.card}>
       <Pressable onPress={onToggle}>
@@ -43,6 +44,7 @@ export default function MealCard({ title, records, progress, inputs, savingItems
                 saving={savingItems[itemId] ?? false}
                 onChange={(value) => onChange(itemId, value)}
                 onAdd={(amount) => onAdd(itemId, amount)}
+                onSetAmount={(amount) => onSetAmount(itemId, amount)}
               />
             );
           })}

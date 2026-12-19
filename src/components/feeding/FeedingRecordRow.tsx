@@ -10,6 +10,7 @@ type Props = {
   saving: boolean;
   onChange: (value: string) => void;
   onAdd: (amount: number) => Promise<boolean>;
+  onSetAmount: (amount: number | null) => Promise<void>;
 };
 
 function getDifference(inputValue: string, planned: number) {
@@ -22,11 +23,12 @@ function getDifference(inputValue: string, planned: number) {
   return actual - planned;
 }
 
-export default function FeedingRecordRow({ record, inputValue, saving, onChange, onAdd }: Props) {
+export default function FeedingRecordRow({ record, inputValue, saving, onChange, onAdd, onSetAmount }: Props) {
   const [addValue, setAddValue] = useState("");
 
   const difference = getDifference(inputValue, record.planned_quantity);
   const isSaved = record.actual_quantity !== null;
+  const isFull = inputValue.trim() !== "" && Number(inputValue) === record.planned_quantity;
 
   const differenceText = difference === null ? "—" : `${difference > 0 ? "+" : ""}${Number(difference.toFixed(2))} g`;
 
@@ -42,12 +44,16 @@ export default function FeedingRecordRow({ record, inputValue, saving, onChange,
   return (
     <View style={styles.catCard}>
       <View style={styles.catHeader}>
-        <View>
-          <Text style={styles.catName}>
-            {isSaved ? "✓" : "○"} {record.cat_name}
-          </Text>
+        <View style={styles.catTitleRow}>
+          <Pressable style={[styles.checkbox, isFull && styles.checkboxChecked]} onPress={() => onSetAmount(isFull ? null : record.planned_quantity)} disabled={saving} hitSlop={8}>
+            {isFull && <Text style={styles.checkboxMark}>✓</Text>}
+          </Pressable>
 
-          <Text style={styles.foodName}>{record.food_name}</Text>
+          <View>
+            <Text style={styles.catName}>{record.cat_name}</Text>
+
+            <Text style={styles.foodName}>{record.food_name}</Text>
+          </View>
         </View>
 
         <Text style={styles.saveStatus}>{saving ? "Saving..." : isSaved ? "Recorded" : "Not recorded"}</Text>
