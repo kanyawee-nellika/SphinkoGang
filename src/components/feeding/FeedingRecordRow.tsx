@@ -8,6 +8,7 @@ type Props = {
   record: DailyFeedingRecord;
   inputValue: string;
   saving: boolean;
+  quickAmounts: number[];
   onChange: (value: string) => void;
   onAdd: (amount: number) => Promise<boolean>;
   onSetAmount: (amount: number | null) => Promise<void>;
@@ -23,12 +24,12 @@ function getDifference(inputValue: string, planned: number) {
   return actual - planned;
 }
 
-export default function FeedingRecordRow({ record, inputValue, saving, onChange, onAdd, onSetAmount }: Props) {
+export default function FeedingRecordRow({ record, inputValue, saving, quickAmounts, onChange, onAdd, onSetAmount }: Props) {
   const [addValue, setAddValue] = useState("");
 
   const difference = getDifference(inputValue, record.planned_quantity);
   const isSaved = record.actual_quantity !== null;
-  const isFull = inputValue.trim() !== "" && Number(inputValue) === record.planned_quantity;
+  const isFull = inputValue.trim() !== "" && Number(inputValue) >= record.planned_quantity;
 
   const differenceText = difference === null ? "—" : `${difference > 0 ? "+" : ""}${Number(difference.toFixed(2))} g`;
 
@@ -72,7 +73,16 @@ export default function FeedingRecordRow({ record, inputValue, saving, onChange,
         </View>
       </View>
 
-      {/* Add / subtract */}
+      {/* Quick add */}
+      <View style={styles.quickRow}>
+        {quickAmounts.map((amount) => (
+          <Pressable key={amount} onPress={() => onAdd(amount)} disabled={saving} style={styles.quickButton}>
+            <Text style={styles.quickButtonText}>+{amount}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {/* Add / subtract by typing */}
       <View style={styles.addRow}>
         <TextInput style={[styles.input, styles.addInput]} value={addValue} onChangeText={setAddValue} keyboardType="decimal-pad" placeholder="ชั่ง (g)" placeholderTextColor="#B9A69B" />
 

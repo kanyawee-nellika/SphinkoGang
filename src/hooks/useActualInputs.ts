@@ -33,6 +33,7 @@ export function useActualInputs({ records, saveActual, onError }: Options) {
     };
   }, []);
 
+  // Typed value is saved after the user stops typing for a moment
   const changeInput = (itemId: string, value: string) => {
     setInputs((previous) => ({ ...previous, [itemId]: value }));
 

@@ -143,8 +143,9 @@ export const styles = StyleSheet.create({
     marginTop: 12,
   },
   addInput: {
-    flex: 1,
-    minWidth: 0,
+    width: 90,
+    paddingVertical: 6,
+    fontSize: 14,
   },
   addButton: {
     backgroundColor: "#B87556",
@@ -159,6 +160,23 @@ export const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontWeight: "700",
     fontSize: 18,
+  },
+  quickRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 14,
+  },
+  quickButton: {
+    flex: 1,
+    backgroundColor: "#B87556",
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: "center",
+  },
+  quickButtonText: {
+    color: "#FFFFFF",
+    fontSize: 17,
+    fontWeight: "800",
   },
   historyButton: {
     backgroundColor: "#FFFFFF",

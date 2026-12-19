@@ -175,4 +175,40 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#FFFFFF",
   },
+  cancelButton: {
+    backgroundColor: "#8B7161",
+  },
+  quickHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  linkText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#B36B4D",
+  },
+  quickInput: {
+    flex: 1,
+    minWidth: 0,
+  },
+  quickRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginTop: 6,
+  },
+  quickChip: {
+    backgroundColor: "#FFF3EB",
+    borderWidth: 1,
+    borderColor: "#E8D8CE",
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  quickChipText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#B36B4D",
+  },
 });
