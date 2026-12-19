@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import CatCard from "@/components/cats/CatCard";
 import type { LatestWeight } from "@/database/weightQueries";
 import { StyleSheet, Text, View } from "react-native";
@@ -20,7 +21,7 @@ export default function CatSection({ cats, weights }: CatSectionProps) {
       <View style={styles.catGrid}>
         {cats.map((cat) => (
           <View key={cat.id} style={styles.gridItem}>
-            <CatCard name={cat.name} weight={weights[cat.id]} />
+            <CatCard name={cat.name} weight={weights[cat.id]} onPress={() => router.push({ pathname: "/catHistory", params: { catId: cat.id } })} />
           </View>
         ))}
       </View>

@@ -7,8 +7,9 @@ import VetVisitForm from "@/components/vetVisits/VetVisitForm";
 import VetVisitHistory from "@/components/vetVisits/VetVisitHistory";
 
 import { getCatsForEvents } from "@/database/eventQueries";
-import { addVetVisit, getVetVisits, type AddVetVisitInput, type VetVisit, type VetVisitCatInput, type VetVisitVaccinationInput } from "@/database/vetVisitQueries";
+import { addVetVisit, deleteVetVisit, getVetVisits, type AddVetVisitInput, type VetVisit, type VetVisitCatInput, type VetVisitVaccinationInput } from "@/database/vetVisitQueries";
 import { styles } from "@/styles/vetVisits.styles";
+import { confirmAction } from "@/utils/confirmAction";
 
 type CatOption = {
   id: string;
@@ -60,6 +61,7 @@ export default function VetVisitsScreen() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [editingVisitId, setEditingVisitId] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     try {
@@ -255,6 +257,25 @@ export default function VetVisitsScreen() {
     }
   };
 
+  const handleDeleteVisit = (visit: VetVisit) => {
+    confirmAction("ลบประวัติการไปหาหมอ?", `ประวัติวันที่ ${visit.visit_date} และข้อมูลของแมวทุกตัวในครั้งนี้จะถูกลบ ไม่สามารถกู้คืนได้`, "ลบ", async () => {
+      try {
+        setError("");
+
+        await deleteVetVisit(visit.id);
+        await loadData();
+      } catch (err) {
+        console.error("delete vet visit error:", err);
+        setError("ลบประวัติไม่สำเร็จ กรุณาลองอีกครั้ง");
+      }
+    });
+  };
+
+  const handleSavedEdit = async () => {
+    setEditingVisitId(null);
+    await loadData();
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -279,7 +300,15 @@ export default function VetVisitsScreen() {
 
         <Text style={styles.sectionTitle}>ประวัติการรักษา</Text>
 
-        <VetVisitHistory loading={loading} visits={visits} />
+        <VetVisitHistory
+          loading={loading}
+          visits={visits}
+          editingVisitId={editingVisitId}
+          onStartEdit={(visit) => setEditingVisitId(visit.id)}
+          onCancelEdit={() => setEditingVisitId(null)}
+          onSaved={handleSavedEdit}
+          onDelete={handleDeleteVisit}
+        />
       </ScrollView>
     </SafeAreaView>
   );

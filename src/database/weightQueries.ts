@@ -61,6 +61,12 @@ export async function deleteWeight(id: string) {
   if (error) throw error;
 }
 
+export async function updateWeight(id: string, weightKg: number, date: string) {
+  const { error } = await supabase.from("weight_logs").update({ weigh_date: date, weight_kg: weightKg }).eq("id", id);
+
+  if (error) throw error;
+}
+
 export type LatestWeight = {
   weight_kg: number;
   weigh_date: string;

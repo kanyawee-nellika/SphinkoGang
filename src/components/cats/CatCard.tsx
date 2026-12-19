@@ -1,15 +1,16 @@
 import type { LatestWeight } from "@/database/weightQueries";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 type CatCardProps = {
   name: string;
   isRenal?: boolean;
   weight?: LatestWeight;
+  onPress?: () => void;
 };
 
-export default function CatCard({ name, isRenal = false, weight }: CatCardProps) {
+export default function CatCard({ name, isRenal = false, weight, onPress }: CatCardProps) {
   return (
-    <View style={styles.catCard}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.catCard, pressed && styles.catCardPressed]}>
       <Text style={styles.catEmoji}>🐱</Text>
 
       <Text style={styles.catName}>{name}</Text>
@@ -36,7 +37,7 @@ export default function CatCard({ name, isRenal = false, weight }: CatCardProps)
           <Text style={{ fontSize: 12, color: "#A58B7C" }}>ยังไม่มีน้ำหนัก</Text>
         )}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -49,6 +50,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 1,
     borderColor: "#F0E5DD",
+  },
+  catCardPressed: {
+    opacity: 0.8,
   },
   catEmoji: {
     fontSize: 27,

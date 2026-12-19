@@ -78,3 +78,20 @@ export async function getVaccinationHistoryByCat(catId: string): Promise<Vaccina
 
   return vaccinations.filter((item) => item.cat_id === catId).sort((a, b) => b.visit_date.localeCompare(a.visit_date));
 }
+
+// แก้ไขวัคซีน 1 รายการ
+export async function updateVaccination(id: string, vaccineName: string, nextDueDate: string | null, note: string) {
+  const { error } = await supabase
+    .from("cat_vaccinations")
+    .update({ vaccine_name: vaccineName.trim(), next_due_date: nextDueDate || null, note: note.trim() || null })
+    .eq("id", id);
+
+  if (error) throw error;
+}
+
+// ลบวัคซีน 1 รายการ
+export async function deleteVaccination(id: string) {
+  const { error } = await supabase.from("cat_vaccinations").delete().eq("id", id);
+
+  if (error) throw error;
+}

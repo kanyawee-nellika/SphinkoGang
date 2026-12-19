@@ -98,3 +98,13 @@ export async function deleteEvent(id: string) {
     await supabase.storage.from("event-photos").remove([data.photo_path]);
   }
 }
+
+// Changes the type and note only (the photo stays as it is)
+export async function updateEvent(id: string, type: EventType, note: string) {
+  const { error } = await supabase
+    .from("cat_events")
+    .update({ type, note: note.trim() === "" ? null : note.trim() })
+    .eq("id", id);
+
+  if (error) throw error;
+}
