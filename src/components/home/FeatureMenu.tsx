@@ -6,6 +6,7 @@ const FEATURES = [
   { emoji: "📝", label: "Events", href: "/events" },
   { emoji: "⚖️", label: "Weight", href: "/weight" },
   { emoji: "🛒", label: "Shopping", href: "/wetFoodShopping" },
+  { emoji: "📋", label: "Feeding Plan", href: "/feedingPlan" },
   { emoji: "🏥", label: "Vet Visit History", href: "/vetVisits" },
 ] as const;
 

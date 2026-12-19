@@ -39,6 +39,9 @@ export default function AppTabs() {
       <TabList style={{ display: "none" }}>
         <TabTrigger name="vetVisits" href="/vetVisits" />
       </TabList>
+      <TabList style={{ display: "none" }}>
+        <TabTrigger name="feedingPlan" href="/feedingPlan" />
+      </TabList>
     </Tabs>
   );
 }

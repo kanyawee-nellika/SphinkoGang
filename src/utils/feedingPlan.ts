@@ -68,3 +68,30 @@ export function getFeedingDayInfo(selectedDate: Date | string, planStartDate: st
     weekParity: weekNo % 2 === 0 ? "EVEN" : "ODD",
   };
 }
+
+export function formatShortDate(date: Date) {
+  return date.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
+}
+
+// Name for a new plan, based on its start date, e.g. "Plan from Dec 11, 2026"
+export function getDefaultPlanName(startDate: string) {
+  const [year, month, day] = startDate.split("-").map(Number);
+
+  return `Plan from ${formatShortDate(new Date(year, month - 1, day))}`;
+}
+
+// Shows the first and last day of a plan week, e.g. "Dec 11, 2026 – Dec 19, 2026".
+// Week 4 has no end date, because it keeps going after Week 4.
+export function formatFeedingWeekRange(planStartDate: string, weekNo: number) {
+  const [year, month, day] = planStartDate.split("-").map(Number);
+
+  // Same week rules as getFeedingDayInfo: Week 1 has 9 days, Weeks 2–4 have 7 days each.
+  const startOffset = weekNo === 1 ? 0 : 9 + (weekNo - 2) * 7;
+  const endOffset = weekNo === 1 ? 8 : startOffset + 6;
+
+  const start = formatShortDate(new Date(year, month - 1, day + startOffset));
+
+  if (weekNo === 4) return `${start} onward`;
+
+  return `${start} – ${formatShortDate(new Date(year, month - 1, day + endOffset))}`;
+}
